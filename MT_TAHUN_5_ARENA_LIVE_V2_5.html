@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLBB Math Tahun 5 • Arena Live Versi 2.5</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Orbitron, Rajdhani & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060512; /* Deep space cyber dark */
+            background-image: radial-gradient(circle at 50% 50%, #15113d 0%, #060512 80%);
+            color: #e2e8f0;
+        }
+        .font-cyber-heading {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .font-cyber-body {
+            font-family: 'Rajdhani', sans-serif;
+        }
+        /* Mobile Legends Neon Accent Borders */
+        .ml-card-glowing {
+            background: linear-gradient(135deg, rgba(23, 19, 69, 0.8) 0%, rgba(11, 8, 38, 0.95) 100%);
+            border: 2px solid #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(0, 240, 255, 0.1);
+        }
+        .ml-card-gold {
+            background: linear-gradient(135deg, rgba(46, 35, 12, 0.8) 0%, rgba(15, 11, 4, 0.95) 100%);
+            border: 2px solid #ffb700;
+            box-shadow: 0 0 15px rgba(255, 183, 0, 0.25), inset 0 0 10px rgba(255, 183, 0, 0.1);
+        }
+        .ml-button-cyber {
+            background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+            border: 1px solid #00f0ff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 10px rgba(0, 198, 255, 0.3);
+            transition: all 0.2s ease-in-out;
+        }
+        .ml-button-cyber:hover:not(:disabled) {
+            box-shadow: 0 0 15px #00f0ff;
+            transform: translateY(-1px);
+        }
+        .ml-button-cyber:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .ml-button-gold {
+            background: linear-gradient(90deg, #f1c40f 0%, #d35400 100%);
+            border: 1px solid #ffb700;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 10px rgba(241, 196, 15, 0.3);
+            transition: all 0.2s ease-in-out;
+        }
+        .ml-button-gold:hover:not(:disabled) {
+            box-shadow: 0 0 15px #ffb700;
+            transform: translateY(-1px);
+        }
+        .ml-button-gold:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .ml-button-secondary {
+            background-color: #1a1835;
+            border: 1px solid #4a478a;
+        }
+        .ml-button-secondary:hover:not(:disabled) {
+            background-color: #272352;
+            border-color: #6c68c2;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060512;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e1b4b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2e2b72;
+        }
+        /* Printable Certificate Custom Layout */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: 12px double #00f0ff;
+                background-color: #0b0826 !important;
+                color: #ffffff !important;
+                padding: 40px !important;
+                box-shadow: none;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-100 antialiased selection:bg-cyan-800">
+
+    <script>
+        // Web Audio API Synth Sound Generator
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // Epic Double Kill Pling sound
+                    const osc1 = audioCtx.createOscillator();
+                    const osc2 = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    
+                    osc1.connect(gainNode);
+                    osc2.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    
+                    osc1.type = 'triangle';
+                    osc1.frequency.setValueAtTime(523.25, now); // C5
+                    osc1.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    osc2.frequency.setValueAtTime(1046.50, now + 0.24); // C6
+
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    
+                    osc1.start(now);
+                    osc1.stop(now + 0.5);
+                    osc2.start(now);
+                    osc2.stop(now + 0.5);
+                } else if (type === 'incorrect') {
+                    // Sad "Slain" Buzz
+                    const osc = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    osc.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.35);
+                    
+                    gainNode.gain.setValueAtTime(0.18, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.38);
+                } else if (type === 'victory') {
+                    // Epic MLBB Match Victory Fanfare
+                    const chords = [261.63, 329.63, 392.00, 523.25]; // C Major
+                    chords.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+                        osc.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + (idx * 0.1));
+                        osc.frequency.setValueAtTime(freq * 1.5, now + (idx * 0.1) + 0.2); // Perfect fifth harm
+                        
+                        gainNode.gain.setValueAtTime(0.08, now + (idx * 0.1));
+                        gainNode.gain.exponentialRampToValueAtTime(0.001, now + (idx * 0.1) + 0.6);
+                        
+                        osc.start(now + (idx * 0.1));
+                        osc.stop(now + (idx * 0.1) + 0.6);
+                    });
+                }
+            } catch (e) {
+                console.warn("Audio failed to play: ", e);
+            }
+        }
+    </script>
+
+    <script>
+        const mathDatabase = {
+            units: [
+                {
+                    id: 1,
+                    title: "Unit 1: Nombor Bulat dan Operasi",
+                    description: "Nombor hingga 1 000 000, nombor perdana, pola nombor, serta operasi bergabung tambah, tolak, darab dan bahagi.",
+                    questions: [
+                        { q: "Antara nombor berikut, yang manakah merupakan nombor perdana?", options: ["21", "27", "29", "33"], ans: 2, explain: "29 hanya boleh dibahagi dengan 1 dan dirinya sendiri sahaja. Maka ia adalah nombor perdana." },
+                        { q: "Bundarkan 435 872 kepada puluh ribu terdekat.", options: ["430 000", "440 000", "436 000", "400 000"], ans: 1, explain: "Digit ribu ialah 5 (lima atau lebih), maka tambah 1 kepada digit puluh ribu: 435 872 menjadi 440 000." },
+                        { q: "Selesaikan: 250 145 + 85 900 - 12 050 = _____", options: ["324 000", "323 995", "325 045", "322 995"], ans: 1, explain: "250 145 + 85 900 = 336 045. Seterusnya, 336 045 - 12 050 = 323 995." },
+                        { q: "Nyatakan nilai tempat bagi digit yang bergaris dalam nombor 7<span class='underline decoration-4 decoration-cyan-400 font-extrabold text-amber-400 px-1'>8</span>4 921.", options: ["Ratus", "Ribu", "Puluh ribu", "Ratus ribu"], ans: 2, explain: "Digit 8 berada di kedudukan puluh ribu. Nilai tempatnya ialah Puluh ribu." },
+                        { q: "Hitungkan hasil darab: 12 405 x 15 = _____", options: ["186 075", "185 075", "186 000", "186 175"], ans: 0, explain: "12 405 x 15 = 186 075." },
+                        { q: "Bahagikan: 425 600 ÷ 8 = _____", options: ["53 200", "53 020", "54 200", "53 250"], ans: 0, explain: "425 600 dibahagi dengan 8 bersamaan dengan 53 200." },
+                        { q: "Apakah nilai digit bagi angka 5 dalam nombor 512 849?", options: ["500", "5 000", "50 000", "500 000"], ans: 3, explain: "Digit 5 berada pada nilai tempat ratus ribu. Nilai digitnya ialah 500 000." },
+                        { q: "Tulis 'sembilan ratus dua ribu empat belas' dalam bentuk angka.", options: ["902 014", "920 014", "902 140", "900 214"], ans: 0, explain: "Sembilan ratus dua ribu ditulis 902 000, ditambah dengan empat belas (14) menjadi 902 014." },
+                        { q: "Lengkapkan pola nombor menaik lari-lari: 245 100, 245 150, _____, 245 250", options: ["245 180", "245 200", "245 190", "245 210"], ans: 1, explain: "Pola nombor menaik 50-50. Maka 245 150 + 50 = 245 200." },
+                        { q: "Selesaikan operasi bergabung ini: 45 + 15 x 6 = _____", options: ["360", "135", "120", "90"], ans: 1, explain: "Ikut hukum BODMAS, selesaikan darab dahulu: 15 x 6 = 90. Kemudian, 45 + 90 = 135." },
+                        { q: "Sebuah kilang menghasilkan 234 500 buah telefon pintar. 12 100 daripadanya rosak. Berapakah baki telefon yang elok?", options: ["222 400", "221 400", "222 500", "223 400"], ans: 0, explain: "234 500 - 12 100 = 222 400." },
+                        { q: "Selesaikan: (120 + 80) x 4 = _____", options: ["480", "440", "800", "200"], ans: 2, explain: "Selesaikan di dalam kurungan dahulu: 120 + 80 = 200. Kemudian, 200 x 4 = 800." },
+                        { q: "Hitungkan hasil bahagi: 100 000 ÷ 100 = _____", options: ["100", "1 000", "10 000", "10"], ans: 1, explain: "100 000 dibahagi 100 bersamaan dengan 1 000." },
+                        { q: "Antara nombor berikut, yang manakah nombor perdana terbesar dalam julat 1 hingga 20?", options: ["17", "19", "15", "13"], ans: 1, explain: "Nombor perdana dalam julat 1-20 ialah 2, 3, 5, 7, 11, 13, 17, 19. Nombor perdana terbesar ialah 19." },
+                        { q: "Cari nilai anu: 350 000 + p = 500 000", options: ["150 000", "250 000", "120 000", "200 000"], ans: 0, explain: "p = 500 000 - 350 000 = 150 000." }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Unit 2: Pecahan, Perpuluhan & Peratus",
+                    description: "Operasi asas tambah, tolak, darab pecahan, perpuluhan serta peratusan nilai.",
+                    questions: [
+                        { q: "Kira hasil tambah: 1/4 + 1/2 = _____", options: ["2/6", "3/4", "1/2", "3/8"], ans: 1, explain: "Samakan penyebut: 1/4 + 2/4 = 3/4." },
+                        { q: "Kira hasil darab pecahan: 3/5 x 150 = _____", options: ["90", "80", "100", "75"], ans: 0, explain: "3/5 x 150 = 3 x 30 = 90." },
+                        { q: "Tolak perpuluhan: 12.8 - 4.56 = _____", options: ["8.24", "8.34", "7.24", "8.14"], ans: 0, explain: "12.80 - 4.56 = 8.24." },
+                        { q: "Tukarkan 3/5 kepada peratus.", options: ["30%", "50%", "60%", "75%"], ans: 2, explain: "3/5 x 100% = 3 x 20% = 60%." },
+                        { q: "Kira: 2.35 x 6 = _____", options: ["14.1", "14.2", "13.9", "14.0"], ans: 0, explain: "2.35 x 6 = 14.1." },
+                        { q: "Bahagikan perpuluhan: 12.4 ÷ 8 = _____", options: ["1.55", "1.45", "1.65", "1.35"], ans: 0, explain: "12.4 dibahagi 8 ialah 1.55." },
+                        { q: "Tukarkan 45% kepada pecahan termudah.", options: ["9/20", "45/100", "9/10", "4/5"], ans: 0, explain: "45/100 dibahagi 5 di atas dan bawah menjadi 9/20." },
+                        { q: "Hitungkan 25% daripada 400 orang tentera.", options: ["100", "50", "150", "200"], ans: 0, explain: "25/100 x 400 = 25 x 4 = 100 orang tentera." },
+                        { q: "Tukarkan 2 1/4 kepada pecahan tak wajar.", options: ["9/4", "7/4", "5/4", "8/4"], ans: 0, explain: "(2 x 4) + 1 = 9. Maka menjadi 9/4." },
+                        { q: "Tolak pecahan: 3 - 1 3/8 = _____", options: ["1 5/8", "2 5/8", "1 3/8", "2 3/8"], ans: 0, explain: "3 ditukar kepada 2 8/8. 2 8/8 - 1 3/8 = 1 5/8." },
+                        { q: "Kira hasil tambah perpuluhan: 3.45 + 12.8 + 0.9 = _____", options: ["17.15", "16.15", "17.25", "16.25"], ans: 0, explain: "Luruskan titik perpuluhan: 3.45 + 12.80 + 0.90 = 17.15." },
+                        { q: "Tukarkan 1.25 kepada peratus.", options: ["125%", "12.5%", "1.25%", "1250%"], ans: 0, explain: "1.25 x 100% = 125%." },
+                        { q: "Apakah nilai perpuluhan bagi pecahan 7/20?", options: ["0.35", "0.7", "0.07", "0.45"], ans: 0, explain: "7/20 x 5/5 = 35/100 = 0.35." },
+                        { q: "Berapakah baki apabila 5.68 ditolak daripada 10?", options: ["4.32", "4.42", "5.32", "5.42"], ans: 0, explain: "10.00 - 5.68 = 4.32." },
+                        { q: "Selesaikan darab pecahan: 2/3 x 4/5 = _____", options: ["8/15", "6/8", "8/10", "6/15"], ans: 0, explain: "Darab pengatas dan penyebut terus: (2x4) / (3x5) = 8/15." }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Unit 3: Wang",
+                    description: "Operasi melibatkan wang hingga RM1 000 000, pelaburan, faedah mudah, dan faedah komposit.",
+                    questions: [
+                        { q: "Apakah yang dimaksudkan dengan faedah mudah?", options: ["Ganjaran pelaburan tahunan", "Sejumlah wang yang diterima atas simpanan asas sahaja", "Caj bayaran balik kad kredit", "Pelaburan dalam unit amanah"], ans: 1, explain: "Faedah mudah ialah faedah yang dibayar ke atas simpanan pokok (asas) sahaja." },
+                        { q: "Selesaikan: RM120 450 + RM85 900 - RM4 500 = _____", options: ["RM201 850", "RM202 850", "RM200 850", "RM191 850"], ans: 0, explain: "RM120 450 + RM85 900 = RM206 350. Seterusnya, RM206 350 - RM4 500 = RM201 850." },
+                        { q: "Hitungkan hasil darab: RM4 500 x 24 = _____", options: ["RM108 000", "RM98 000", "RM118 000", "RM100 000"], ans: 0, explain: "RM4 500 x 24 = RM108 000." },
+                        { q: "Bahagikan wang: RM420 000 ÷ 5 = _____", options: ["RM84 000", "RM80 400", "RM85 000", "RM84 400"], ans: 0, explain: "RM420 000 ÷ 5 = RM84 000." },
+                        { q: "Ali melabur RM10 000 di bank dengan kadar faedah mudah 4% setahun. Berapakah nilai faedah yang diterimanya selepas 1 tahun?", options: ["RM40", "RM400", "RM1 000", "RM4 000"], ans: 1, explain: "Faedah = RM10 000 x 4/100 = RM400." },
+                        { q: "Antara berikut, manakah instrumen pembayaran elektronik?", options: ["Wang Syiling", "Kad Debit", "Cek Kertas", "Wang Kertas"], ans: 1, explain: "Kad debit ialah sistem pembayaran elektronik secara terus dari akaun bank." },
+                        { q: "Cari beza nilai antara RM500 000 dan RM125 450.", options: ["RM374 550", "RM374 650", "RM375 550", "RM384 550"], ans: 0, explain: "RM500 000 - RM125 450 = RM374 550." },
+                        { q: "Harga sebiji berlian dalam permainan ialah RM2 450. Berapakah harga bagi 12 biji berlian tersebut?", options: ["RM29 400", "RM28 400", "RM29 000", "RM30 400"], ans: 0, explain: "RM2 450 x 12 = RM29 400." },
+                        { q: "Sebuah syarikat membahagikan derma RM150 000 kepada 100 buah sekolah secara sama rata. Berapakah wang diterima oleh setiap sekolah?", options: ["RM1 500", "RM150", "RM15 000", "RM150 000"], ans: 0, explain: "RM150 000 ÷ 100 = RM1 500." },
+                        { q: "Apakah faedah komposit?", options: ["Faedah atas simpanan asal sahaja", "Faedah yang diterima ke atas simpanan asal dan faedah yang terkumpul sebelum itu", "Faedah pelaburan jangka pendek", "Pelaburan dalam pasaran asing"], ans: 1, explain: "Faedah komposit ialah faedah yang dikira ke atas simpanan pokok serta faedah yang telah diperoleh pada tempoh sebelumnya." },
+                        { q: "Kira hasil tolak wang berturut-turut: RM50 000 - RM12 450 - RM3 100 = _____", options: ["RM34 450", "RM35 450", "RM34 550", "RM33 450"], ans: 0, explain: "RM37 550 - RM3 100 = RM34 450." },
+                        { q: "Apakah tujuan membuat belanjawan peribadi bulanan?", options: ["Menunjuk-nunjuk kekayaan", "Mengawal perbelanjaan dan memastikan ada tabungan", "Membuat pinjaman bank dengan mudah", "Membeli barangan berjenama sahaja"], ans: 1, explain: "Belanjawan membantu menguruskan aliran tunai perbelanjaan harian serta mendidik amalan menyimpan." },
+                        { q: "Tukarkan 450 000 sen kepada Ringgit Malaysia (RM).", options: ["RM4 500", "RM45 000", "RM450", "RM45"], ans: 0, explain: "Bahagikan sen dengan 100 untuk menukar kepada RM: 450 000 ÷ 100 = RM4 500." },
+                        { q: "Selesaikan operasi bergabung ini: RM1 250 x 8 ÷ 4 = _____", options: ["RM2 500", "RM5 000", "RM1 250", "RM10 000"], ans: 0, explain: "RM1 250 x 8 = RM10 000. Kemudian, RM10 000 ÷ 4 = RM2 500." },
+                        { q: "Apakah faedah yang diterima atas pelaburan amanah saham?", options: ["Bonus tunai", "Dividen", "Simpanan tetap", "Gaji bulanan"], ans: 1, explain: "Dividen merupakan keuntungan atau ganjaran hasil daripada pelaburan amanah saham." }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Unit 4: Masa dan Waktu",
+                    description: "Sistem 24 jam, tempoh masa melibatkan dekad, abad, alaf serta operasi asas tambah tolak masa.",
+                    questions: [
+                        { q: "Tukarkan pukul 9:15 malam kepada sistem 24 jam.", options: ["Jam 0915", "Jam 2115", "Jam 2015", "Jam 1915"], ans: 1, explain: "9:15 malam + 12 jam = Jam 2115." },
+                        { q: "Hitungkan tempoh masa dari Jam 0830 hingga Jam 1430 pada hari yang sama.", options: ["5 jam", "6 jam", "4 jam 30 minit", "6 jam 30 minit"], ans: 1, explain: "1430 - 0830 = 6 jam." },
+                        { q: "Selesaikan: 2 abad 5 dekad + 3 abad 8 dekad = _____ abad _____ dekad", options: ["5 abad 3 dekad", "6 abad 3 dekad", "5 abad 13 dekad", "6 abad 5 dekad"], ans: 1, explain: "2 + 3 = 5 abad, 5 + 8 = 13 dekad. Memandangkan 10 dekad = 1 abad, ia menjadi 6 abad 3 dekad." },
+                        { q: "Tukarkan 3 hari 6 jam kepada jam.", options: ["78 jam", "72 jam", "80 jam", "82 jam"], ans: 0, explain: "1 hari = 24 jam. 3 hari x 24 = 72 jam. 72 + 6 = 78 jam." },
+                        { q: "Kira: 5 minggu - 2 minggu 4 hari = _____ minggu _____ hari", options: ["2 minggu 3 hari", "3 minggu 3 hari", "2 minggu 5 hari", "3 minggu 5 hari"], ans: 0, explain: "Pinjam 1 minggu (7 hari): 4 minggu 7 hari - 2 minggu 4 hari = 2 minggu 3 hari." },
+                        { q: "Tukarkan Jam 1545 kepada sistem 12 jam.", options: ["3:45 pagi", "3:45 petang", "5:45 petang", "1:45 tengah hari"], ans: 1, explain: "Jam 1545 - 1200 = 3:45 petang." },
+                        { q: "Satu alaf adalah bersamaan dengan...", options: ["100 tahun", "1 000 tahun", "10 tahun", "10 000 tahun"], ans: 1, explain: "1 alaf merupakan tempoh masa selama 1 000 tahun." },
+                        { q: "Berapakah bilangan tahun dalam 4 abad?", options: ["40 tahun", "400 tahun", "4 000 tahun", "450 tahun"], ans: 1, explain: "1 abad = 100 tahun. Maka 4 abad = 400 tahun." },
+                        { q: "Selesaikan: 3 tahun 8 bulan + 2 tahun 6 bulan = _____ tahun _____ bulan", options: ["5 tahun 2 bulan", "6 tahun 2 bulan", "5 tahun 14 bulan", "6 tahun 4 bulan"], ans: 1, explain: "3 + 2 = 5 tahun, 8 + 6 = 14 bulan. 14 bulan = 1 tahun 2 bulan. Jumlah: 6 tahun 2 bulan." },
+                        { q: "Hitungkan hasil tolak: 8 dekad - 3 dekad 7 tahun = _____ dekad _____ tahun", options: ["4 dekad 3 tahun", "5 dekad 3 tahun", "4 dekad 7 tahun", "5 dekad 7 tahun"], ans: 0, explain: "Pinjam 1 dekad (10 tahun): 7 dekad 10 tahun - 3 dekad 7 tahun = 4 dekad 3 tahun." },
+                        { q: "Tukarkan 150 minit kepada jam dan minit.", options: ["2 jam 30 minit", "2 jam 15 minit", "3 jam", "2 jam 50 minit"], ans: 0, explain: "150 ÷ 60 = 2 baki 30. Maka ia bersamaan dengan 2 jam 30 minit." },
+                        { q: "Pukul 12:05 tengah hari ditulis dalam sistem 24 jam sebagai...", options: ["Jam 0005", "Jam 1205", "Jam 2405", "Jam 1305"], ans: 1, explain: "Waktu tengah hari ditulis terus tanpa perlu tambah 12 jam, iaitu Jam 1205." },
+                        { q: "Tukarkan 3 abad kepada dekad.", options: ["30 dekad", "300 dekad", "3 dekad", "15 dekad"], ans: 0, explain: "1 abad = 10 dekad. Maka 3 abad = 30 dekad." },
+                        { q: "Kira tempoh hari antara 5 Mac hingga 12 Mac pada tahun yang sama.", options: ["8 hari", "7 hari", "6 hari", "9 hari"], ans: 0, explain: "Tempoh hari termasuk hari pertama: 12 - 5 + 1 = 8 hari." },
+                        { q: "Sebuah kapal layar mengambil masa 2 minggu 3 hari untuk belayar. Berapakah tempoh belayar dalam unit hari?", options: ["17 hari", "15 hari", "16 hari", "18 hari"], ans: 0, explain: "2 minggu = 14 hari. 14 + 3 = 17 hari." }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Unit 5: Panjang, Jisim & Isi Padu Cecair",
+                    description: "Penukaran unit panjang (km, m, cm, mm), jisim (kg, g) dan cecair (l, ml) dalam pecahan & perpuluhan.",
+                    questions: [
+                        { q: "Tukarkan 3.25 km kepada meter (m).", options: ["325 m", "3 250 m", "30 250 m", "32 500 m"], ans: 1, explain: "3.25 x 1 000 = 3 250 m." },
+                        { q: "Selesaikan: 5.4 kg + 900 g = _____ kg", options: ["6.3 kg", "5.49 kg", "6.0 kg", "6.13 kg"], ans: 0, explain: "900 g = 0.9 kg. 5.4 + 0.9 = 6.3 kg." },
+                        { q: "Kira: 4.2 l - 1 500 ml = _____ l", options: ["2.7 l", "3.7 l", "2.5 l", "3.15 l"], ans: 0, explain: "1 500 ml = 1.5 l. 4.2 - 1.5 = 2.7 l." },
+                        { q: "Tukarkan 450 m kepada kilometer (km).", options: ["0.45 km", "4.5 km", "0.045 km", "45 km"], ans: 0, explain: "450 ÷ 1 000 = 0.45 km." },
+                        { q: "Hitungkan hasil darab: 3.5 kg x 6 = _____ kg", options: ["21 kg", "20 kg", "21.5 kg", "18.5 kg"], ans: 0, explain: "3.5 x 6 = 21 kg." },
+                        { q: "Bahagikan: 12.8 l ÷ 5 = _____ l", options: ["2.56 l", "2.46 l", "2.66 l", "2.36 l"], ans: 0, explain: "12.8 dibahagi 5 ialah 2.56 l." },
+                        { q: "Tukarkan 3 1/2 kg kepada gram (g).", options: ["3 500 g", "3 250 g", "3 050 g", "3 150 g"], ans: 0, explain: "3 1/2 kg = 3.5 kg = 3 500 g." },
+                        { q: "Tukarkan 25 mm kepada sentimeter (cm).", options: ["2.5 cm", "0.25 cm", "250 cm", "25 cm"], ans: 0, explain: "25 ÷ 10 = 2.5 cm." },
+                        { q: "Selesaikan: 8 km 450 m + 3.1 km = _____ km", options: ["11.55 km", "11.45 km", "12.55 km", "11.15 km"], ans: 0, explain: "8 km 450 m = 8.45 km. 8.45 + 3.10 = 11.55 km." },
+                        { q: "Kira hasil tolak jisim: 15 kg - 4 kg 250 g = _____ kg", options: ["10.75 kg", "10.25 kg", "11.75 kg", "11.25 kg"], ans: 0, explain: "4 kg 250 g = 4.25 kg. 15.00 - 4.25 = 10.75 kg." },
+                        { q: "Tukarkan 4 2/5 l kepada mililiter (ml).", options: ["4 400 ml", "4 200 ml", "4 250 ml", "4 500 ml"], ans: 0, explain: "4 2/5 l = 4.4 l = 4 400 ml." },
+                        { q: "Darab panjang: 12.4 cm x 100 = _____ m", options: ["12.4 m", "1.24 m", "124 m", "1240 m"], ans: 0, explain: "12.4 cm x 100 = 1240 cm = 12.4 m." },
+                        { q: "Sebutkan unit ukuran yang paling sesuai bagi mengukur jarak dari kota Lord ke pangkalan Turtle.", options: ["Sentimeter (cm)", "Meter (m)", "Kilometer (km)", "Milimeter (mm)"], ans: 2, explain: "Jarak jauh di dalam arena diukur menggunakan unit kilometer (km)." },
+                        { q: "Kira: 9.6 kg ÷ 10 = _____ g", options: ["960 g", "96 g", "9 600 g", "9.6 g"], ans: 0, explain: "9.6 kg ÷ 10 = 0.96 kg = 0.96 x 1000 = 960 g." },
+                        { q: "Tukarkan 7 l 50 ml kepada perpuluhan liter.", options: ["7.05 l", "7.5 l", "7.005 l", "7.25 l"], ans: 0, explain: "50 ml = 0.05 l. Maka 7 + 0.05 = 7.05 l." }
+                    ]
+                },
+                {
+                    id: 6,
+                    title: "Unit 6: Ruang",
+                    description: "Poligon sekata, sudut tirus, cakah, tegak, perimeter, luas kawasan bercampur, dan isi padu bentuk gabungan.",
+                    questions: [
+                        { q: "Apakah jenis poligon yang mempunyai 8 sisi yang sama panjang?", options: ["Heksagon", "Heptagon", "Oktagon", "Pentagon"], ans: 2, explain: "Poligon bersisi 8 dikenali sebagai oktagon." },
+                        { q: "Berapakah bilangan bucu bagi sebuah pentagon sekata?", options: ["5", "6", "4", "8"], ans: 0, explain: "Pentagon mempunyai 5 sisi lurus and 5 bucu." },
+                        { q: "Hitungkan perimeter sebuah heksagon sekata dengan panjang sisi 7 cm.", options: ["42 cm", "35 cm", "49 cm", "28 cm"], ans: 0, explain: "Heksagon ada 6 sisi. Perimeter = 7 cm x 6 = 42 cm." },
+                        { q: "Cari luas bagi segi tiga bersudut tegak yang mempunyai tapak 8 cm dan tinggi 5 cm.", options: ["20 cm²", "40 cm²", "15 cm²", "25 cm²"], ans: 0, explain: "Luas = 1/2 x tapak x tinggi = 1/2 x 8 x 5 = 20 cm²." },
+                        { q: "Hitungkan isi padu gabungan dua buah kubus bersisi 4 cm.", options: ["128 cm³", "64 cm³", "96 cm³", "192 cm³"], ans: 0, explain: "Isi padu satu kubus = 4 x 4 x 4 = 64 cm³. Gabungan dua kubus = 64 x 2 = 128 cm³." },
+                        { q: "Sudut yang lebih besar daripada 90 darjah tetapi kurang daripada 180 darjah ialah...", options: ["Sudut tirus", "Sudut tegak", "Sudut cakah", "Sudut refleks"], ans: 2, explain: "Sudut yang melebihi 90 darjah dinamakan sudut cakah." },
+                        { q: "Heptagon sekata mempunyai _____ sisi sekata.", options: ["5", "6", "7", "8"], ans: 2, explain: "Heptagon ialah poligon yang mempunyai tepat 7 sisi." },
+                        { q: "Hitungkan perimeter sebuah segi empat tepat yang panjangnya 10 cm dan lebarnya 6 cm.", options: ["32 cm", "16 cm", "20 cm", "26 cm"], ans: 0, explain: "Perimeter = (10 x 2) + (6 x 2) = 20 + 12 = 32 cm." },
+                        { q: "Sebuah segi tiga mempunyai luas 24 cm² dan tapak 8 cm. Cari tinggi segi tiga itu.", options: ["6 cm", "4 cm", "12 cm", "8 cm"], ans: 0, explain: "Luas = 1/2 x tapak x tinggi -> 24 = 1/2 x 8 x tinggi -> 24 = 4 x tinggi -> tinggi = 6 cm." },
+                        { q: "Kira luas sebuah segi empat sama yang mempunyai panjang sisi 9 cm.", options: ["81 cm²", "36 cm²", "45 cm²", "72 cm²"], ans: 0, explain: "Luas = sisi x sisi = 9 x 9 = 81 cm²." },
+                        { q: "Cari isi padu sebuah kuboid yang mempunyai panjang 10 cm, lebar 4 cm dan tinggi 5 cm.", options: ["200 cm³", "100 cm³", "120 cm³", "150 cm³"], ans: 0, explain: "Isi padu = panjang x lebar x tinggi = 10 x 4 x 5 = 200 cm³." },
+                        { q: "Apakah poligon sekata yang mempunyai bilangan paksi simetri paling banyak?", options: ["Oktagon sekata", "Heksagon sekata", "Pentagon sekata", "Heptagon sekata"], ans: 0, explain: "Bilangan paksi simetri poligon sekata adalah sama dengan bilangan sisinya. Oktagon sekata mempunyai 8 paksi simetri (paling banyak)." },
+                        { q: "Sudut tirus adalah sudut yang nilainya...", options: ["Tepat 90 darjah", "Lebih besar daripada 90 darjah", "Kurang daripada 90 darjah", "Tepat 180 darjah"], ans: 2, explain: "Sudut tirus bersaiz kecil iaitu di bawah 90 darjah." },
+                        { q: "Hitungkan perimeter segi tiga sama kaki yang mempunyai tapak 6 cm dan sisi condong 8 cm.", options: ["22 cm", "14 cm", "20 cm", "24 cm"], ans: 0, explain: "Perimeter = tapak + dua sisi condong = 6 + 8 + 8 = 22 cm." },
+                        { q: "Apakah nama bentuk 3D yang mempunyai 1 permukaan rata bulat dan 1 permukaan melengkung yang berakhir dengan satu bucu tajam?", options: ["Silinder", "Sfera", "Kon", "Piramid"], ans: 2, explain: "Bentuk 3D tersebut ialah kon." }
+                    ]
+                },
+                {
+                    id: 7,
+                    title: "Unit 7: Koordinat, Nisbah & Kadaran",
+                    description: "Jarak mengufuk dan mencancang pada satah Cartes, nisbah di antara dua kuantiti, dan konsep kadaran.",
+                    questions: [
+                        { q: "Nyatakan jarak mengufuk dari titik A(2, 3) ke titik B(6, 3).", options: ["4 unit", "3 unit", "2 unit", "8 unit"], ans: 0, explain: "Jarak mengufuk diukur mengikut paksi-x: 6 - 2 = 4 unit." },
+                        { q: "Nisbah bilangan pedang besi kepada pedang emas ialah 1:3. Jika ada 6 bilah pedang besi, berapakah bilangan pedang emas?", options: ["18", "12", "15", "9"], ans: 0, explain: "Nisbah 1:3 bersamaan dengan 6:18. Jadi bilangan pedang emas ialah 18." },
+                        { q: "Harga bagi 5 biji potion kesihatan ialah RM20. Hitungkan harga bagi 8 biji potion yang sama.", options: ["RM32", "RM24", "RM28", "RM40"], ans: 0, explain: "Harga seunit = RM20 ÷ 5 = RM4. Harga 8 potion = RM4 x 8 = RM32." },
+                        { q: "Koordinat bagi asalan pada satah Cartes ialah...", options: ["(0, 0)", "(1, 1)", "(0, 1)", "(1, 0)"], ans: 0, explain: "Asalan terletak di titik rujukan (0, 0)." },
+                        { q: "Titik P terletak di koordinat (4, 7). Nyatakan koordinat mencancang bagi titik P.", options: ["7", "4", "11", "3"], ans: 0, explain: "Koordinat mencancang diwakili oleh nilai y. Maka bagi (4, 7), nilainya ialah 7." },
+                        { q: "Nisbah bilangan kereta kepada motosikal di tempat letak kenderaan ialah 1:10. Jika ada 5 buah kereta, berapakah bilangan motosikal?", options: ["50", "45", "40", "60"], ans: 0, explain: "Nisbah 1:10 bersamaan dengan 5:50. Jadi motosikal ada 50 buah." },
+                        { q: "Sebuah kereta menggunakan 3 liter petrol untuk perjalanan 30 km. Berapakah jarak yang boleh dilalui dengan 8 liter petrol?", options: ["80 km", "60 km", "90 km", "100 km"], ans: 0, explain: "1 liter = 30 ÷ 3 = 10 km. Maka 8 liter = 10 x 8 = 80 km." },
+                        { q: "Jarak menegak dari titik K(5, 2) ke titik L(5, 8) ialah...", options: ["6 unit", "5 unit", "3 unit", "8 unit"], ans: 0, explain: "Jarak menegak diukur mengikut paksi-y: 8 - 2 = 6 unit." },
+                        { q: "Nisbah bilangan pemanah kepada pahlawan di kubu pertahanan ialah 1:4. Nyatakan nisbah pahlawan kepada pemanah.", options: ["4:1", "1:4", "2:4", "1:2"], ans: 0, explain: "Nisbah diterbalikkan: pahlawan kepada pemanah ialah 4:1." },
+                        { q: "Harga bagi 10 biji epal ialah RM12. Berapakah harga bagi 5 biji epal tersebut?", options: ["RM6", "RM5", "RM4", "RM8"], ans: 0, explain: "Konsep kadaran: 5 biji epal ialah separuh daripada 10 biji. Maka harganya ialah RM12 ÷ 2 = RM6." },
+                        { q: "Satah Cartes sukuan pertama mengandungi dua paksi iaitu paksi mengufuk dan paksi mencancang. Paksi mencancang ialah...", options: ["Paksi-y", "Paksi-x", "Paksi-z", "Asalan"], ans: 0, explain: "Paksi mencancang (vertikal) diwakili oleh paksi-y." },
+                        { q: "Nisbah bilangan pelajar lelaki kepada pelajar perempuan ialah 1:2. Jika pelajar perempuan ada 30, berapa pelajar lelaki?", options: ["15", "10", "20", "30"], ans: 0, explain: "Nisbah 1:2. Jika pelajar perempuan ada 30, pelajar lelaki ada 15." },
+                        { q: "Satu tin cat berharga RM45 boleh digunakan untuk mengecat 9 meter persegi dinding. Berapakah kos cat untuk 18 meter persegi?", options: ["RM90", "RM60", "RM75", "RM120"], ans: 0, explain: "18 meter persegi memerlukan 2 tin cat. Kos = RM45 x 2 = RM90." },
+                        { q: "Koordinat titik M ialah (8, 5). Jarak unit mengufuk dari paksi-y ialah...", options: ["8 unit", "5 unit", "3 unit", "13 unit"], ans: 0, explain: "Paksi-y berada di kedudukan x=0. Jadi jarak mengufuk dari paksi-y ialah nilai x, iaitu 8 unit." },
+                        { q: "Jika 4 helai baju bernilai RM120, berapakah harga bagi 3 helai baju yang sama?", options: ["RM90", "RM80", "RM100", "RM60"], ans: 0, explain: "Harga sehelai = RM120 ÷ 4 = RM30. Harga 3 helai = RM30 x 3 = RM90." }
+                    ]
+                },
+                {
+                    id: 8,
+                    title: "Unit 8: Pengurusan Data",
+                    description: "Mentafsir piktograf, carta palang, carta pai, serta mencari mod, median, min, dan julat.",
+                    questions: [
+                        { q: "Set data: 5, 8, 5, 12, 10, 5, 9. Apakah mod bagi data tersebut?", options: ["5", "8", "9", "10"], ans: 0, explain: "Mod ialah nilai yang mempunyai kekerapan paling tinggi. Nombor 5 berulang sebanyak 3 kali." },
+                        { q: "Set data disusun menaik: 3, 5, 7, 8, 12. Nyatakan median bagi data ini.", options: ["7", "5", "8", "6"], ans: 0, explain: "Median ialah nilai yang terletak di tengah-tengah set data yang telah disusun mengikut urutan. Maka median ialah 7." },
+                        { q: "Cari min bagi set data berikut: 10, 20, 30, 40.", options: ["25", "20", "30", "35"], ans: 0, explain: "Min = Jumlah nilai / bilangan data = (10+20+30+40)/4 = 100/4 = 25." },
+                        { q: "Apakah maksud julat dalam pengurusan data?", options: ["Nilai purata", "Nilai paling kerap muncul", "Beza antara nilai terbesar dengan nilai terkecil", "Nilai tengah data"], ans: 2, explain: "Julat diperoleh dengan menolak nilai minimum daripada nilai maksimum dalam set data." },
+                        { q: "Dalam piktograf jualan aiskrim, petunjuk menyatakan '1 gambar mewakili 5 batang'. Jika terdapat 8 gambar, berapakah bilangan aiskrim yang terjual?", options: ["40", "35", "45", "30"], ans: 0, explain: "Bilangan aiskrim = 8 gambar x 5 = 40 batang." },
+                        { q: "Carta palang kutipan derma: Ali (RM10), Bob (RM15), Tan (RM20). Cari julat kutipan derma mereka.", options: ["RM10", "RM5", "RM15", "RM20"], ans: 0, explain: "Julat = Nilai terbesar - nilai terkecil = RM20 - RM10 = RM10." },
+                        { q: "Min markah ujian bagi 5 orang murid ialah 80. Berapakah jumlah markah keseluruhan murid tersebut?", options: ["400", "350", "450", "380"], ans: 0, explain: "Jumlah markah = Min x Bilangan murid = 80 x 5 = 400." },
+                        { q: "Apakah yang diwakili oleh carta pai?", options: ["Pembahagian data mengikut peratusan atau pecahan daripada keseluruhan bulat", "Koordinat kedudukan", "Turutan masa", "Ketinggian palang kategori"], ans: 0, explain: "Carta pai membahagikan set data kepada beberapa sektor yang diwakili oleh peratusan daripada 100%." },
+                        { q: "Cari median bagi set data bertabur berikut (susun dahulu): 8, 3, 10, 5, 9.", options: ["8", "5", "9", "10"], ans: 0, explain: "Susun mengikut urutan: 3, 5, 8, 9, 10. Nilai tengah (median) ialah 8." },
+                        { q: "Kira julat bagi set nombor ini: 45, 12, 89, 34, 56.", options: ["77", "89", "12", "45"], ans: 0, explain: "Julat = 89 (maksimum) - 12 (minimum) = 77." },
+                        { q: "Data bilangan buku dibaca sebulan: 2, 4, 4, 6, 8. Cari min buku yang dibaca.", options: ["4.8", "4.0", "5.0", "5.2"], ans: 0, explain: "Min = (2+4+4+6+8)/5 = 24/5 = 4.8 buah buku." },
+                        { q: "Dalam satu piktograf, jika 1 simbol mewakili 10 buah kereta. Berapakah simbol yang perlu dilukis untuk mewakili 150 buah kereta?", options: ["15", "10", "150", "20"], ans: 0, explain: "150 ÷ 10 = 15 simbol." },
+                        { q: "Sektor terbesar di dalam sebuah carta pai mewakili kategori data yang mempunyai...", options: ["Peratusan paling besar", "Nilai paling kecil", "Julat paling rendah", "Kekerapan sifar"], ans: 0, explain: "Saiz sektor dalam carta pai adalah berkadar terus dengan nilai peratusan data tersebut." },
+                        { q: "Set data: 12, 12, 15, 18, 20. Apakah mod bagi data ini?", options: ["12", "15", "18", "20"], ans: 0, explain: "Nombor 12 mempunyai kekerapan tertinggi iaitu berulang sebanyak 2 kali." },
+                        { q: "Set data: 4, 4, 4, 4. Cari julat bagi data ini.", options: ["0", "4", "8", "16"], ans: 0, explain: "Nilai terbesar (4) tolak nilai terkecil (4) bersamaan dengan 0." }
+                    ]
+                }
+            ],
+            exams: [
+                {
+                    id: 1,
+                    title: "Kertas 1: Warrior Challenge 🛡️",
+                    description: "Ujian asas bercampur dari Unit 1 hingga 4. Aras soalan: Sederhana.",
+                    questions: [
+                        { q: "Nyatakan nombor perdana yang terletak antara julat 10 hingga 15.", options: ["11 dan 13", "11 dan 12", "13 dan 14", "11 dan 15"], ans: 0, explain: "11 dan 13 tidak boleh dibahagi dengan nombor lain, manakala 12, 14 dan 15 bukan nombor perdana." },
+                        { q: "Bundarkan 512 849 kepada ratus ribu yang terdekat.", options: ["500 000", "600 000", "510 000", "513 000"], ans: 0, explain: "Digit puluh ribu ialah 1 (kurang dari 5), maka dibundar ke bawah menjadi 500 000." },
+                        { q: "Tukarkan pecahan tak wajar 17/5 kepada nombor bercampur.", options: ["3 2/5", "3 1/5", "2 3/5", "3 3/5"], ans: 0, explain: "17 ÷ 5 = 3 baki 2. Ditulis sebagai 3 2/5." },
+                        { q: "Selesaikan operasi tambah pecahan: 2/5 + 3/10 = _____", options: ["7/10", "5/15", "1/2", "6/10"], ans: 0, explain: "Samakan penyebut: 4/10 + 3/10 = 7/10." },
+                        { q: "Kira: 4.56 + 12.8 = _____", options: ["17.36", "16.36", "17.46", "16.86"], ans: 0, explain: "4.56 + 12.80 = 17.36." },
+                        { q: "Tukarkan 35% kepada pecahan termudah.", options: ["7/20", "35/100", "7/10", "3/20"], ans: 0, explain: "35/100 dibahagi 5 di atas dan bawah menjadi 7/20." },
+                        { q: "Selesaikan: RM45 200 - RM12 500 = _____", options: ["RM32 700", "RM32 500", "RM33 700", "RM31 700"], ans: 0, explain: "RM45 200 - RM12 500 = RM32 700." },
+                        { q: "Sebuah syarikat menderma RM12 000 kepada 10 orang murid. Berapakah wang yang diterima setiap murid?", options: ["RM1 200", "RM120", "RM12 000", "RM10 000"], ans: 0, explain: "RM12 000 ÷ 10 = RM1 200." },
+                        { q: "Tukarkan Jam 1830 kepada sistem 12 jam.", options: ["6:30 petang", "6:30 pagi", "8:30 petang", "4:30 petang"], ans: 0, explain: "Jam 1830 - 1200 = 6:30 petang." },
+                        { q: "Kira: 3 dekad 4 tahun + 2 dekad 8 tahun = _____ dekad _____ tahun", options: ["6 dekad 2 tahun", "5 dekad 2 tahun", "6 dekad 12 tahun", "5 dekad 8 tahun"], ans: 0, explain: "3 dekad + 2 dekad = 5 dekad. 4 tahun + 8 tahun = 12 tahun (1 dekad 2 tahun). Jumlah: 6 dekad 2 tahun." },
+                        { q: "Tolak berturut-turut: 95 000 - 12 000 - 350 = _____", options: ["82 650", "83 000", "82 350", "81 650"], ans: 0, explain: "83 000 - 350 = 82 650." },
+                        { q: "Kira hasil darab: 2 120 x 4 = _____", options: ["8 480", "8 400", "8 080", "8 240"], ans: 0, explain: "2 120 x 4 = 8 480." },
+                        { q: "Tukarkan 3/4 kepada peratus.", options: ["75%", "50%", "25%", "60%"], ans: 0, explain: "3/4 x 100% = 300 ÷ 4 = 75%." },
+                        { q: "Berapakah bilangan hari dalam 2 minggu?", options: ["14 hari", "12 hari", "10 hari", "15 hari"], ans: 0, explain: "2 x 7 hari = 14 hari." },
+                        { q: "Harga sebuah buku ialah RM25. Berapakah harga 5 buah buku tersebut?", options: ["RM125", "RM100", "RM150", "RM75"], ans: 0, explain: "RM25 x 5 = RM125." }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Kertas 2: Grandmaster Trial ⚔️",
+                    description: "Ujian komprehensif dari Unit 1 hingga 6. Aras soalan: Tinggi.",
+                    questions: [
+                        { q: "Selesaikan: 100 000 - 45 600 = _____", options: ["54 400", "55 400", "54 600", "64 400"], ans: 0, explain: "100 000 - 45 600 = 54 400." },
+                        { q: "Tukarkan 15/4 kepada nombor bercampur.", options: ["3 3/4", "3 1/4", "2 3/4", "3 1/2"], ans: 0, explain: "15 ÷ 4 = 3 baki 3. Ditulis sebagai 3 3/4." },
+                        { q: "Selesaikan: 1.5 x 8 = _____", options: ["12.0", "10.0", "12.5", "11.2"], ans: 0, explain: "1.5 x 8 = 12." },
+                        { q: "Harga 5 keping coklat ialah RM20. Berapakah harga 12 keping coklat tersebut?", options: ["RM48", "RM40", "RM24", "RM50"], ans: 0, explain: "Harga seunit = RM20 ÷ 5 = RM4. Harga 12 keping = RM4 x 12 = RM48." },
+                        { q: "Selesaikan: 2 km 50 m + 3 km 980 m = _____ km _____ m", options: ["6 km 30 m", "5 km 1030 m", "6 km 1030 m", "5 km 30 m"], ans: 0, explain: "2 km + 3 km = 5 km. 50 m + 980 m = 1030 m = 1 km 30 m. Jumlah: 6 km 30 m." },
+                        { q: "Cari luas sebuah segi empat sama yang mempunyai perimeter 36 cm.", options: ["81 cm²", "36 cm²", "144 cm²", "64 cm²"], ans: 0, explain: "Panjang sisi = 36 ÷ 4 = 9 cm. Luas = 9 cm x 9 cm = 81 cm²." },
+                        { q: "Tukarkan 5 kg 20 g kepada gram (g).", options: ["5 020 g", "5 200 g", "520 g", "50 020 g"], ans: 0, explain: "5 kg = 5 000 g. 5 000 + 20 = 5 020 g." },
+                        { q: "Apakah nama sudut yang nilainya tepat 90 darjah?", options: ["Sudut tegak", "Sudut cakah", "Sudut tirus", "Sudut lurus"], ans: 0, explain: "Sudut tepat bersaiz 90 darjah dinamakan sudut tegak." },
+                        { q: "Syarikat menderma RM45 000 kepada 100 buah sekolah. Berapakah jumlah wang yang diterima setiap sekolah?", options: ["RM450", "RM4 500", "RM45", "RM45 000"], ans: 0, explain: "RM45 000 ÷ 100 = RM450." },
+                        { q: "Tukarkan 3 abad kepada dekad.", options: ["30 dekad", "300 dekad", "3 dekad", "15 dekad"], ans: 0, explain: "1 abad = 10 dekad. Maka 3 abad = 30 dekad." },
+                        { q: "Hitungkan: 3/4 - 1/8 = _____", options: ["5/8", "1/2", "2/8", "7/8"], ans: 0, explain: "Sediakan penyebut sama: 6/8 - 1/8 = 5/8." },
+                        { q: "Selesaikan: 12.8 - 4.56 = _____", options: ["8.24", "8.34", "7.24", "8.14"], ans: 0, explain: "12.80 - 4.56 = 8.24." },
+                        { q: "Berapakah bilangan saat dalam 3 minit?", options: ["180 saat", "120 saat", "240 saat", "150 saat"], ans: 0, explain: "3 x 60 saat = 180 saat." },
+                        { q: "Sebuah kuboid bersisi panjang 5 cm, lebar 4 cm dan tinggi 3 cm. Berapakah isi padunya?", options: ["60 cm³", "50 cm³", "12 cm³", "40 cm³"], ans: 0, explain: "Isi padu = 5 x 4 x 3 = 60 cm³." },
+                        { q: "Jika x + 25 = 100, apakah nilai x?", options: ["75", "85", "65", "55"], ans: 0, explain: "x = 100 - 25 = 75." }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Kertas 3: Mythic Championship 🌟",
+                    description: "Ujian peperiksaan akhir merangkumi semua tajuk dari Unit 1 hingga 8. Aras soalan: Tinggi.",
+                    questions: [
+                        { q: "Selesaikan: 84 120 ÷ 6 = _____", options: ["14 020", "14 200", "13 020", "14 000"], ans: 0, explain: "84 120 dibahagi 6 ialah 14 020." },
+                        { q: "Tukarkan pecahan 2 3/5 kepada peratus.", options: ["260%", "160%", "230%", "250%"], ans: 0, explain: "2 3/5 = 13/5. 13/5 x 100% = 13 x 20% = 260%." },
+                        { q: "Nisbah bilangan peluru meriam kepada meriam ialah 8:1. Jika ada 3 buah meriam, berapakah bilangan peluru meriam?", options: ["24", "16", "8", "32"], ans: 0, explain: "Nisbah 8:1. Jika ada 3 buah meriam, bilangan peluru ialah 8 x 3 = 24." },
+                        { q: "Koordinat bagi titik A ialah (3, 5). Berapakah jarak unit menegak dari paksi-x?", options: ["5 unit", "3 unit", "8 unit", "2 unit"], ans: 0, explain: "Jarak menegak dari paksi-x ditentukan oleh nilai koordinat y, iaitu 5 unit." },
+                        { q: "Piktograf menunjukkan jualan pedang: Gambar pedang mewakili 4 bilah pedang. Jika terdapat 5 gambar pedang, berapakah bilangan pedang yang terjual?", options: ["20", "16", "25", "15"], ans: 0, explain: "5 gambar x 4 bilah = 20 bilah pedang." },
+                        { q: "Kira: 4 l 250 ml x 4 = _____ l", options: ["17 l", "16 l", "18 l", "15 l"], ans: 0, explain: "4 l x 4 = 16 l. 250 ml x 4 = 1000 ml = 1 l. Jumlah: 17 l." },
+                        { q: "Selesaikan: 4 dekad 5 tahun - 1 dekad 8 tahun = _____ dekad _____ tahun", options: ["2 dekad 7 tahun", "3 dekad 7 tahun", "2 dekad 5 tahun", "3 dekad 2 tahun"], ans: 0, explain: "Pinjam 1 dekad (10 tahun): 3 dekad 15 tahun - 1 dekad 8 tahun = 2 dekad 7 tahun." },
+                        { q: "Selesaikan: RM85 150 - RM12 400 + RM3 500 = _____", options: ["RM76 250", "RM75 250", "RM76 550", "RM74 250"], ans: 0, explain: "RM72 750 + RM3 500 = RM76 250." },
+                        { q: "Kira: 12.5 + 4.56 - 2.8 = _____", options: ["14.26", "13.26", "14.16", "15.26"], ans: 0, explain: "17.06 - 2.80 = 14.26." },
+                        { q: "Bundarkan 89 250 kepada puluh ribu yang terdekat.", options: ["90 000", "80 000", "89 000", "100 000"], ans: 0, explain: "Digit ribu ialah 9, maka bundarkan ke atas menjadi 90 000." },
+                        { q: "Sebuah segi tiga mempunyai tapak 10 cm dan tinggi 6 cm. Kira luasnya.", options: ["30 cm²", "60 cm²", "20 cm²", "15 cm²"], ans: 0, explain: "Luas = 1/2 x tapak x tinggi = 1/2 x 10 x 6 = 30 cm²." },
+                        { q: "Tukarkan 3 250 g kepada kilogram (kg) dan gram (g).", options: ["3 kg 250 g", "32 kg 50 g", "3 kg 25 g", "325 kg"], ans: 0, explain: "3 000 g = 3 kg. Baki 250 g. Jadi 3 kg 250 g." },
+                        { q: "Tukarkan pukul 11:20 malam kepada sistem 24 jam.", options: ["Jam 2320", "Jam 1120", "Jam 1320", "Jam 2120"], ans: 0, explain: "11:20 + 12 jam = Jam 2320." },
+                        { q: "Selesaikan: 2/3 x 30 = _____", options: ["20", "15", "10", "25"], ans: 0, explain: "30 ÷ 3 = 10. 10 x 2 = 20." },
+                        { q: "Berapakah bilangan bucu bagi sebuah piramid bertapak segi empat?", options: ["5", "4", "6", "8"], ans: 0, explain: "Piramid bertapak segi empat mempunyai 4 bucu di tapak dan 1 bucu di puncak. Jumlahnya ialah 5 bucu." }
+                    ]
+                }
+            ]
+        };
+    </script>
+
+    <!-- Navigation / Header -->
+    <header class="bg-[#0b0826] border-b-4 border-cyan-500 sticky top-0 z-50 shadow-lg shadow-cyan-950/40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+                <!-- MLBB Shield Style SVG Logo -->
+                <div class="w-12 h-12 flex-shrink-0 bg-indigo-950 rounded-lg overflow-hidden border-2 border-cyan-400 shadow-[0_0_10px_#00f0ff]">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <polygon points="50,5 90,25 90,65 50,95 10,65 10,25" fill="#13103c" stroke="#00f0ff" stroke-width="4" />
+                        <polygon points="50,15 80,30 80,60 50,82 20,60 20,30" fill="#00f0ff" opacity="0.3" />
+                        <path d="M 30,35 Q 50,15 70,35 Q 50,75 30,35 Z" fill="#ffb700" />
+                        <text x="50" y="58" font-family="'Orbitron', sans-serif" font-weight="900" font-size="22" fill="#ffffff" text-anchor="middle">M</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-cyber-heading text-sm md:text-md text-cyan-400 tracking-wider">MATH ARENA</h1>
+                    <p class="text-[10px] md:text-xs text-amber-400 font-cyber-body tracking-widest uppercase mt-0.5 font-bold">ARENA LIVE V2.5 • Matematik Tahun 5</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <!-- Rank Badge and Stars -->
+                <div class="bg-[#121133] border-2 border-amber-400 text-amber-300 px-3 py-1 rounded-full flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-crown text-xs animate-pulse"></i>
+                    <span id="rank-display" class="font-cyber-heading text-[10px] md:text-xs font-bold uppercase tracking-wider">Warrior III</span>
+                </div>
+                <!-- Total Stars Counter -->
+                <div class="bg-[#121133] border-2 border-cyan-400 text-cyan-300 px-3 py-1 rounded-full flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-star text-xs"></i>
+                    <span id="global-stars-count" class="font-bold text-xs md:text-sm font-mono">0</span>
+                </div>
+                <!-- Reset Button -->
+                <button onclick="confirmResetProgress()" class="text-slate-500 hover:text-red-400 transition-colors p-2 text-xs rounded-lg" title="Mula Semula Semua Ganjaran">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 md:py-8">
+        <!-- SCREEN 0: MODE ARENA -->
+        <div id="screen-mode" class="space-y-8">
+            <div class="ml-card-glowing rounded-2xl p-7 md:p-10 text-center space-y-5">
+                <div class="mx-auto w-24 h-24 rounded-full border-4 border-cyan-400 bg-indigo-950 flex items-center justify-center shadow-[0_0_24px_#00f0ff]">
+                    <i class="fa-solid fa-shield-halved text-5xl text-amber-400"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-cyber-heading text-cyan-400 tracking-widest">GENERAL RAMA • ARENA LIVE V2.5</span>
+                    <h2 class="font-cyber-heading text-lg md:text-2xl text-amber-400 mt-3">PILIH MOD PERMAINAN</h2>
+                    <p class="text-sm text-slate-400 mt-3">Berlatih sendiri atau sertai pertempuran kelas secara langsung.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
+                    <button onclick="LiveArena.openTeacher()" class="ml-button-gold p-6 rounded-2xl text-left">
+                        <i class="fa-solid fa-chalkboard-user text-3xl mb-4"></i>
+                        <span class="block font-cyber-heading text-xs">CIKGU HOS KELAS</span>
+                        <span class="block text-xs mt-2 opacity-80">Pilih soalan, pantau dan bincang keputusan.</span>
+                    </button>
+                    <button onclick="LiveArena.openJoin()" class="ml-button-cyber p-6 rounded-2xl text-left">
+                        <i class="fa-solid fa-users text-3xl mb-4"></i>
+                        <span class="block font-cyber-heading text-xs">MURID SERTAI KELAS</span>
+                        <span class="block text-xs mt-2 opacity-80">Masukkan kod kelas dan tunggu cikgu mula.</span>
+                    </button>
+                    <button onclick="LiveArena.openSolo()" class="ml-button-secondary p-6 rounded-2xl text-left text-white">
+                        <i class="fa-solid fa-gamepad text-3xl text-cyan-400 mb-4"></i>
+                        <span class="block font-cyber-heading text-xs">MAIN SENDIRI</span>
+                        <span class="block text-xs mt-2 text-slate-400">Kekalkan kemajuan, bintang dan sijil asal.</span>
+                    </button>
+                </div>
+                <details class="text-left bg-slate-950/60 border border-indigo-800 rounded-xl p-4">
+                    <summary class="cursor-pointer text-xs font-cyber-heading text-amber-400">SEJARAH KUIZ PERANTI INI</summary>
+                    <div id="quiz-history-list" class="mt-3 space-y-2 text-xs text-slate-400"></div>
+                </details>
+            </div>
+        </div>
+
+        <!-- SCREEN: JOIN CLASS -->
+        <div id="screen-join" class="hidden max-w-xl mx-auto">
+            <div class="ml-card-glowing rounded-2xl p-7 space-y-5">
+                <button onclick="LiveArena.backToMode()" class="text-xs text-cyan-400"><i class="fa-solid fa-arrow-left mr-2"></i>Kembali</button>
+                <h2 class="font-cyber-heading text-lg text-amber-400">SERTAI ARENA KELAS</h2>
+                <input id="join-code" maxlength="6" placeholder="KOD KELAS" class="w-full uppercase tracking-[.35em] text-center text-2xl p-4 rounded-xl bg-slate-950 border-2 border-cyan-500 text-white font-bold">
+                <input id="join-name" maxlength="30" placeholder="Nama murid" class="w-full p-4 rounded-xl bg-slate-950 border border-indigo-500 text-white">
+                <input id="join-class" maxlength="20" placeholder="Kelas (contoh: 5 Bestari)" class="w-full p-4 rounded-xl bg-slate-950 border border-indigo-500 text-white">
+                <p id="join-error" class="hidden text-sm text-rose-400"></p>
+                <button onclick="LiveArena.joinClass()" class="ml-button-cyber w-full py-4 rounded-xl font-cyber-heading text-xs">MASUK LOBI</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: STUDENT WAITING -->
+        <div id="screen-waiting" class="hidden max-w-2xl mx-auto">
+            <div class="ml-card-glowing rounded-2xl p-8 text-center space-y-5">
+                <i class="fa-solid fa-satellite-dish text-6xl text-cyan-400 animate-pulse"></i>
+                <h2 class="font-cyber-heading text-lg text-amber-400">MENUNGGU CIKGU MULAKAN</h2>
+                <p class="text-slate-300">Anda sudah masuk ke Arena <strong id="waiting-code" class="text-cyan-400 tracking-widest"></strong>.</p>
+                <p id="waiting-count" class="text-sm text-slate-500">Menghubungkan pasukan...</p>
+            </div>
+        </div>
+
+        <!-- SCREEN: TEACHER HOST -->
+        <div id="screen-teacher" class="hidden space-y-6">
+            <div class="ml-card-glowing rounded-2xl p-6">
+                <div class="flex flex-col lg:flex-row justify-between gap-5">
+                    <div>
+                        <button onclick="LiveArena.endTeacher()" class="text-xs text-cyan-400 mb-3"><i class="fa-solid fa-arrow-left mr-2"></i>Tamat / Keluar</button>
+                        <h2 class="font-cyber-heading text-lg text-amber-400">PAPAN PEMANTAUAN CIKGU</h2>
+                        <p id="teacher-status" class="text-sm text-slate-400 mt-2">Sediakan soalan sebelum membuka arena.</p>
+                    </div>
+                    <div id="teacher-code-box" class="hidden bg-slate-950 border-2 border-amber-400 rounded-2xl px-7 py-4 text-center">
+                        <span class="block text-[10px] text-amber-400">CLASS CODE</span>
+                        <button id="teacher-code" onclick="LiveArena.copyCode()" class="text-3xl font-black tracking-[.3em] text-cyan-400 mt-1"></button>
+                        <div class="flex justify-center gap-2 mt-3">
+                            <button onclick="LiveArena.zoomCode()" class="text-xs border border-cyan-600 rounded-lg px-3 py-2 text-cyan-300"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Zoom</button>
+                            <button onclick="LiveArena.copyJoinLink()" class="text-xs border border-amber-600 rounded-lg px-3 py-2 text-amber-300"><i class="fa-solid fa-link mr-1"></i>Link</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+                    <div class="bg-slate-950 border border-indigo-700 rounded-xl p-4"><span class="text-xs text-slate-400">Jumlah Murid</span><strong id="stat-players" class="block text-2xl text-white">0</strong></div>
+                    <div class="bg-slate-950 border border-cyan-700 rounded-xl p-4"><span class="text-xs text-slate-400">Menjawab</span><strong id="stat-playing" class="block text-2xl text-cyan-400">0</strong></div>
+                    <div class="bg-slate-950 border border-emerald-700 rounded-xl p-4"><span class="text-xs text-slate-400">Telah Siap</span><strong id="stat-finished" class="block text-2xl text-emerald-400">0</strong></div>
+                    <div class="bg-slate-950 border border-violet-700 rounded-xl p-4"><span class="text-xs text-slate-400">Purata Betul</span><strong id="stat-average" class="block text-2xl text-violet-400">0%</strong></div>
+                </div>
+            </div>
+
+            <div id="teacher-setup" class="ml-card-glowing rounded-2xl p-6 space-y-6">
+                <div class="flex flex-col md:flex-row justify-between gap-3">
+                    <div><h3 class="font-cyber-heading text-sm text-cyan-400">1. PILIH SOALAN</h3><p class="text-xs text-slate-500 mt-2">Tick unit/kertas atau pilih satu demi satu.</p></div>
+                    <div class="flex gap-2"><button onclick="LiveArena.selectAll(true)" class="ml-button-secondary px-3 py-2 rounded-lg text-xs">Pilih Semua</button><button onclick="LiveArena.selectAll(false)" class="ml-button-secondary px-3 py-2 rounded-lg text-xs">Kosongkan</button></div>
+                </div>
+                <div id="teacher-question-bank" class="space-y-3"></div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-indigo-900 pt-5">
+                    <label class="text-sm text-slate-300">Susunan soalan
+                        <select id="teacher-order" class="mt-2 w-full bg-slate-950 border border-cyan-700 rounded-xl p-3"><option value="shuffle">Shuffle setiap murid</option><option value="ordered">Ikut susunan</option></select>
+                    </label>
+                    <label class="text-sm text-slate-300">Masa pukal
+                        <select id="teacher-time" onchange="LiveArena.changeBulkTime()" class="mt-2 w-full bg-slate-950 border border-cyan-700 rounded-xl p-3"><option value="30">30 saat</option><option value="60">1 minit</option><option value="120" selected>2 minit</option><option value="custom">Edit sendiri</option></select>
+                    </label>
+                    <label class="text-sm text-slate-300">Saat sendiri
+                        <input id="teacher-custom-time" type="number" min="10" max="600" value="120" class="mt-2 w-full bg-slate-950 border border-cyan-700 rounded-xl p-3">
+                    </label>
+                </div>
+                <div id="teacher-selected-times" class="max-h-72 overflow-auto space-y-2"></div>
+                <div class="flex flex-col md:flex-row gap-3">
+                    <button id="teacher-create-btn" onclick="LiveArena.createClass()" class="ml-button-gold flex-1 py-4 rounded-xl font-cyber-heading text-xs">CIPTA KELAS</button>
+                    <button id="teacher-start-btn" onclick="LiveArena.startClass()" disabled class="ml-button-cyber flex-1 py-4 rounded-xl font-cyber-heading text-xs disabled:opacity-40">START SERENTAK</button>
+                    <button id="teacher-finish-btn" onclick="LiveArena.finishClass()" class="hidden bg-rose-800 hover:bg-rose-700 flex-1 py-4 rounded-xl font-cyber-heading text-xs">TAMAT & SUMMARY</button>
+                </div>
+                <p id="teacher-error" class="hidden text-sm text-rose-400"></p>
+            </div>
+
+            <div id="teacher-live" class="hidden ml-card-glowing rounded-2xl overflow-hidden">
+                <div class="p-5 border-b border-indigo-900 flex justify-between"><h3 class="font-cyber-heading text-sm text-amber-400">RANKING LIVE</h3><span class="text-xs text-emerald-400">● LIVE</span></div>
+                <div id="teacher-ranking" class="divide-y divide-indigo-950"></div>
+            </div>
+            <div id="teacher-question-live" class="hidden ml-card-glowing rounded-2xl p-6 space-y-4">
+                <div><h3 class="font-cyber-heading text-sm text-cyan-400">STATUS SETIAP SOALAN</h3><p class="text-xs text-slate-500 mt-2">Nama murid dikemas kini secara langsung selepas menjawab.</p></div>
+                <div id="teacher-question-live-list" class="space-y-3"></div>
+            </div>
+            <div id="teacher-summary" class="hidden ml-card-glowing rounded-2xl p-6 space-y-5">
+                <div class="flex justify-between gap-3"><div><h3 class="font-cyber-heading text-sm text-amber-400">SUMMARY & PERBINCANGAN</h3><p class="text-xs text-slate-500 mt-2">Klik soalan untuk lihat jawapan dan penerangan.</p></div><button onclick="LiveArena.approveAllHome()" class="ml-button-gold px-4 py-2 rounded-xl text-xs">Benarkan Semua Ke Home</button></div>
+                <div id="teacher-question-summary" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div id="question-discussion" class="hidden fixed inset-0 z-[120] bg-slate-950/90 p-4 items-center justify-center">
+            <div class="ml-card-glowing rounded-2xl p-6 max-w-2xl w-full max-h-[85vh] overflow-auto">
+                <button onclick="LiveArena.closeDiscussion()" class="float-right text-slate-400 text-xl">×</button>
+                <div id="discussion-content" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <div id="class-code-modal" class="hidden fixed inset-0 z-[130] bg-slate-950/95 p-4 items-center justify-center">
+            <div class="ml-card-glowing rounded-3xl p-8 max-w-2xl w-full text-center space-y-5">
+                <button onclick="LiveArena.closeCodeZoom()" class="float-right text-2xl text-slate-400">×</button>
+                <p class="font-cyber-heading text-amber-400">SCAN / SERTAI ARENA LIVE V2.5</p>
+                <div id="zoom-class-code" class="text-6xl md:text-8xl font-black tracking-[.2em] text-cyan-400"></div>
+                <div id="class-qrcode" class="bg-white p-4 inline-block rounded-xl mx-auto"></div>
+                <p id="class-join-link" class="text-xs text-slate-400 break-all"></p>
+            </div>
+        </div>
+        
+        <!-- SCREEN 1: HOME (Theme & Unit Selection) -->
+        <div id="screen-home" class="hidden space-y-8">
+            <!-- Welcome Banner featuring General Rama -->
+            <div class="ml-card-glowing rounded-2xl p-6 text-white relative overflow-hidden flex flex-col md:flex-row items-center gap-6">
+                <!-- General Rama Mascot (SVG) -->
+                <div class="w-28 h-28 md:w-36 md:h-36 flex-shrink-0 bg-slate-900 p-2 rounded-full border-4 border-cyan-400 shadow-[0_0_15px_#00f0ff] relative overflow-hidden">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <defs>
+                            <radialGradient id="rama-glow" cx="50%" cy="45%" r="55%">
+                                <stop offset="0%" stop-color="#dc2626" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#0b0826" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="46" fill="url(#rama-glow)" />
+                        <!-- Bahu uniform jeneral -->
+                        <path d="M18 96 Q22 72 38 69 L62 69 Q78 72 82 96Z" fill="#172554" stroke="#00f0ff" stroke-width="2"/>
+                        <path d="M24 78 L13 82 L18 91 L31 86Z" fill="#d97706" stroke="#fbbf24" stroke-width="2"/>
+                        <path d="M76 78 L87 82 L82 91 L69 86Z" fill="#d97706" stroke="#fbbf24" stroke-width="2"/>
+                        <path d="M46 72 L50 84 L54 72" fill="#dc2626" stroke="#fbbf24" stroke-width="1"/>
+                        <!-- Kepala dan telinga -->
+                        <circle cx="28" cy="48" r="5" fill="#d9a066"/>
+                        <circle cx="72" cy="48" r="5" fill="#d9a066"/>
+                        <path d="M29 39 Q31 22 50 20 Q69 22 71 39 L68 62 Q61 72 50 74 Q39 72 32 62Z" fill="#d9a066" stroke="#7c2d12" stroke-width="1.5"/>
+                        <!-- Topi panglima -->
+                        <path d="M25 35 Q27 15 50 12 Q73 15 75 35Z" fill="#172554" stroke="#fbbf24" stroke-width="2"/>
+                        <path d="M23 35 Q50 29 77 35 L72 41 Q50 36 28 41Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+                        <polygon points="50,17 53,23 60,24 55,29 56,36 50,32 44,36 45,29 40,24 47,23" fill="#fbbf24"/>
+                        <!-- Kening bengis dan mata tajam -->
+                        <path d="M34 44 L46 48" stroke="#3f1d0b" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M66 44 L54 48" stroke="#3f1d0b" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M36 50 Q41 47 46 51 Q41 55 36 50Z" fill="#111827"/>
+                        <path d="M64 50 Q59 47 54 51 Q59 55 64 50Z" fill="#111827"/>
+                        <circle cx="41" cy="50" r="1" fill="#ef4444"/>
+                        <circle cx="59" cy="50" r="1" fill="#ef4444"/>
+                        <!-- Hidung, misai terangkat dan mulut tegas -->
+                        <path d="M50 50 L47 59 L53 59" stroke="#7c2d12" stroke-width="1.5" fill="none"/>
+                        <path d="M50 61 C44 57 37 57 30 52 C34 63 42 66 50 63Z" fill="#24150e"/>
+                        <path d="M50 61 C56 57 63 57 70 52 C66 63 58 66 50 63Z" fill="#24150e"/>
+                        <path d="M44 68 Q50 65 56 68" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <!-- Parut perang -->
+                        <path d="M65 40 L61 46 M67 42 L63 48" stroke="#991b1b" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <!-- Welcome Text Bubble -->
+                <div class="space-y-4 flex-1 w-full text-center md:text-left">
+                    <div class="inline-block bg-indigo-950 text-cyan-300 border border-cyan-500 font-cyber-heading text-[10px] px-3 py-1 rounded-full uppercase tracking-wider font-bold">PANGLIMA MYTHIC GENERAL RAMA</div>
+                    <h2 id="welcome-title" class="font-cyber-heading text-lg md:text-xl font-extrabold leading-tight text-amber-400">Selamat Datang ke Arena Pertarungan! ⚔️</h2>
+                    <p class="text-slate-300 text-xs md:text-sm max-w-xl leading-relaxed font-semibold">
+                        Gunakan minda pintar kamu untuk menewaskan Lord Matematik dan raih gelaran Mythic Glory! Masukkan nama panggilan hero kamu untuk mula membina reputasi pertempuran.
+                    </p>
+                    <div class="pt-2 space-y-2 max-w-md mx-auto md:mx-0">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="student-name-input" placeholder="Masukkan nama hero kamu..." class="flex-grow px-4 py-2.5 rounded-xl bg-slate-950 border-2 border-indigo-500 text-white font-semibold text-sm focus:border-cyan-400 focus:outline-none placeholder:text-slate-500">
+                            <button onclick="saveStudentNameBtn()" class="ml-button-cyber px-5 py-2.5 text-white font-bold text-sm flex items-center justify-center space-x-1.5 shrink-0 rounded-xl">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>DAFTAR</span>
+                            </button>
+                        </div>
+                        <p id="name-save-feedback" class="text-[10px] font-bold transition-all opacity-0"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selection Tabs: Modul Unit OR Cabaran Pengetahuan -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="switchTab('modul')" id="tab-modul" class="ml-button-cyber flex-1 py-4 text-white font-cyber-heading text-xs text-center shadow-md rounded-xl">
+                    <i class="fa-solid fa-gamepad mr-2"></i> LATIHAN ARENA: KATEGORI UNIT
+                </button>
+                <button onclick="switchTab('cabaran')" id="tab-cabaran" class="ml-button-secondary flex-1 py-4 text-slate-400 hover:text-white font-cyber-heading text-xs text-center shadow-md rounded-xl transition-all">
+                    <i class="fa-solid fa-trophy mr-2"></i> CABARAN PENGETAHUAN MURID (UJI MINDA)
+                </button>
+            </div>
+
+            <!-- Tab Content 1: Modul Ikut Unit -->
+            <div id="content-modul" class="space-y-6">
+                <div class="flex items-center space-x-2 pb-2 border-b border-slate-700/60">
+                    <i class="fa-solid fa-map-marked-alt text-cyan-400 text-lg"></i>
+                    <h3 class="font-cyber-heading text-xs text-slate-300">Peringkat Arena Unit (Unit 1 - 8)</h3>
+                </div>
+
+                <div id="units-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Javascript will render units dynamically here -->
+                </div>
+            </div>
+
+            <!-- Tab Content 2: Cabaran Pengetahuan (Uji Minda) -->
+            <div id="content-cabaran" class="hidden space-y-6">
+                <div class="flex items-center space-x-2 pb-2 border-b border-slate-700/60">
+                    <i class="fa-solid fa-shield-halved text-amber-400 text-lg"></i>
+                    <h3 class="font-cyber-heading text-xs text-slate-300">Cabaran Pengetahuan (UASA Kertas 1, 2 & 3)</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="exams-container">
+                    <!-- Javascript will render exams dynamically here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: ACTIVE QUIZ -->
+        <div id="screen-quiz" class="hidden space-y-6">
+            <!-- Quiz Header Info -->
+            <div class="ml-card-glowing p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-xl">
+                <div>
+                    <span id="quiz-theme-badge" class="bg-indigo-950 text-cyan-400 border border-cyan-500 text-[10px] font-bold px-3 py-1 rounded-full uppercase">MODUL</span>
+                    <h2 id="quiz-unit-title" class="font-cyber-heading text-xs mt-2 text-slate-100 uppercase tracking-wide">Tajuk Unit</h2>
+                </div>
+                
+                <div class="flex items-center space-x-6 w-full md:w-auto justify-between md:justify-end border-t border-slate-700 md:border-none pt-2 md:pt-0">
+                    <div id="quiz-timer-box" class="hidden rounded-xl border border-amber-500 bg-slate-950 px-4 py-2 text-center">
+                        <span class="block text-[8px] text-slate-500">TIME LEFT</span>
+                        <strong id="quiz-timer" class="font-mono text-lg text-amber-400">02:00</strong>
+                        <button id="pause-quiz-btn" onclick="toggleQuizPause()" class="block text-[9px] text-cyan-400 mx-auto mt-1"><i class="fa-solid fa-pause mr-1"></i>PAUSE</button>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-400 font-cyber-body text-base">
+                        Rintangan: <span id="current-question-num" class="text-cyan-400 font-bold text-lg">1</span> / <span id="total-question-num">15</span>
+                    </div>
+                    <!-- Stars visual indicators during quiz -->
+                    <div class="flex items-center space-x-1" id="quiz-stars-visual">
+                        <!-- Dynamically filled with gold stars -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-slate-950 h-4 border border-indigo-900 rounded-full p-0.5 overflow-hidden">
+                <div id="quiz-progress-bar" class="bg-gradient-to-r from-cyan-400 to-indigo-500 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+            <div id="time-progress-shell" class="hidden w-full bg-slate-950 h-3 border border-amber-900 rounded-full overflow-hidden">
+                <div id="time-progress-bar" class="bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 h-full transition-[width] duration-1000 ease-linear" style="width:100%"></div>
+            </div>
+
+            <!-- Quiz Play Area: Left Side Question, Right Side Mascot Feedback & Draw Canvas -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Question & Options Block -->
+                <div class="lg:col-span-2 ml-card-glowing p-6 md:p-8 flex flex-col justify-between min-h-[400px] rounded-2xl">
+                    <div class="space-y-6">
+                        <!-- The Question -->
+                        <h3 id="quiz-question-text" class="text-lg md:text-xl font-semibold text-slate-100 leading-relaxed font-cyber-body text-xl">
+                            Memulakan pangkalan data soalan...
+                        </h3>
+
+                        <!-- Interactive Options Area -->
+                        <div id="quiz-options-container" class="grid grid-cols-1 gap-3 pt-2">
+                            <!-- Options generated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Navigation Action Row -->
+                    <div class="flex justify-between items-center pt-6 border-t border-slate-700 mt-6">
+                        <button onclick="confirmExitQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition-all text-xs font-bold font-cyber-heading">
+                            <i class="fa-solid fa-ban mr-1"></i> UNDUR
+                        </button>
+
+                        <button id="next-question-btn" disabled onclick="handleNextQuestion()" class="ml-button-cyber px-6 py-3 text-white font-cyber-heading text-[10px] font-bold rounded-xl shadow-md flex items-center space-x-2">
+                            <span>SETERUSNYA</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Whiteboard is at the TOP here for optimized touch mechanics -->
+                <div class="ml-card-glowing p-6 flex flex-col justify-between relative rounded-2xl">
+                    <!-- Visor Coach info -->
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-[#1a1744] p-1 rounded-full border border-cyan-400 flex-shrink-0 overflow-hidden">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="45" fill="#13103c" />
+                                <path d="M20 96 Q24 73 40 69 L60 69 Q76 73 80 96Z" fill="#172554" stroke="#00f0ff" stroke-width="2"/>
+                                <path d="M30 39 Q32 23 50 21 Q68 23 70 39 L67 62 Q59 72 50 73 Q41 72 33 62Z" fill="#d9a066"/>
+                                <path d="M25 37 Q27 15 50 13 Q73 15 75 37Z" fill="#172554" stroke="#fbbf24" stroke-width="2"/>
+                                <path d="M24 37 Q50 31 76 37 L71 42 Q50 37 29 42Z" fill="#0f172a" stroke="#fbbf24"/>
+                                <polygon points="50,18 53,24 60,25 55,30 56,36 50,33 44,36 45,30 40,25 47,24" fill="#fbbf24"/>
+                                <path d="M34 46 L46 50 M66 46 L54 50" stroke="#3f1d0b" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M36 52 Q41 49 46 52 Q41 56 36 52Z M64 52 Q59 49 54 52 Q59 56 64 52Z" fill="#111827"/>
+                                <path d="M50 62 C43 58 36 58 29 53 C34 65 42 67 50 64Z M50 62 C57 58 64 58 71 53 C66 65 58 67 50 64Z" fill="#24150e"/>
+                                <path d="M44 69 Q50 66 56 69" stroke="#7c2d12" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-cyber-heading text-xs text-amber-400">GENERAL RAMA</h4>
+                            <span id="mascot-status" class="bg-indigo-950 text-cyan-400 text-[8px] font-bold px-2 py-0.5 rounded border border-cyan-500 uppercase tracking-wider font-cyber-heading">BERSEDIA</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Drawing Whiteboard (AT THE TOP OF CONTROLS BLOCK) -->
+                    <div class="bg-slate-950 border-2 border-indigo-950 rounded-2xl mt-4 overflow-hidden flex flex-col shadow-inner">
+                        <div class="bg-slate-900 px-3 py-2 flex justify-between items-center border-b border-indigo-950">
+                            <span class="text-xs font-bold text-slate-300 flex items-center gap-1 font-cyber-heading tracking-wider text-[10px]">
+                                <i class="fa-solid fa-terminal text-cyan-400 animate-pulse"></i> ARENA CONTEG 📝
+                            </span>
+                            <button onclick="clearScratchpad()" class="text-[9px] bg-red-950 hover:bg-red-800 text-red-200 font-bold px-2.5 py-1 rounded-lg border border-red-700 transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-trash"></i> BERSIH
+                            </button>
+                        </div>
+                        <div class="relative bg-slate-950" style="height: 260px;">
+                            <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
+                        </div>
+                        <!-- Drawing Controls -->
+                        <div class="bg-slate-900 p-2.5 border-t border-indigo-950 flex flex-col gap-2 text-[10px]">
+                            <!-- Pen colors & undo/redo -->
+                            <div class="flex justify-between items-center gap-2">
+                                <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
+                                    <button onclick="setPenColor('#00f0ff')" class="w-5 h-5 rounded-full bg-cyan-400 ring-2 ring-offset-2 ring-offset-slate-900 ring-transparent focus:outline-none" id="color-cyan" title="Pen Cyber"></button>
+                                    <button onclick="setPenColor('#ff007f')" class="w-5 h-5 rounded-full bg-pink-500 ring-2 ring-offset-2 ring-offset-slate-900 ring-transparent focus:outline-none" id="color-red" title="Pen Ulti"></button>
+                                    <button onclick="setPenColor('#ffb700')" class="w-5 h-5 rounded-full bg-amber-400 ring-2 ring-offset-2 ring-offset-slate-900 ring-transparent focus:outline-none" id="color-green" title="Pen Gold"></button>
+                                    
+                                    <span class="h-4 w-px bg-slate-700 mx-1"></span>
+                                    
+                                    <!-- Eraser Tool -->
+                                    <button id="tool-eraser" onclick="toggleEraser()" class="px-2 py-0.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-[9px] text-slate-300 flex items-center gap-1" title="Padam Conteng">
+                                        <i class="fa-solid fa-eraser"></i> <span>Eraser</span>
+                                    </button>
+                                </div>
+
+                                <!-- Undo & Redo buttons -->
+                                <div class="flex items-center space-x-1">
+                                    <button id="btn-undo" onclick="undoCanvas()" disabled class="p-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:opacity-40 text-slate-300 flex items-center justify-center" style="width:24px; height:24px;" title="Undo">
+                                        <i class="fa-solid fa-undo text-[9px]"></i>
+                                    </button>
+                                    <button id="btn-redo" onclick="redoCanvas()" disabled class="p-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:opacity-40 text-slate-300 flex items-center justify-center" style="width:24px; height:24px;" title="Redo">
+                                        <i class="fa-solid fa-redo text-[9px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Palm Rejection & Pen size -->
+                            <div class="flex justify-between items-center gap-2 border-t border-indigo-950 pt-2">
+                                <button id="palm-rejection-btn" onclick="togglePalmRejection()" class="px-2 py-1 rounded border border-indigo-900 bg-slate-800 text-[9px] flex items-center gap-1 text-slate-400" title="Sekat sentuhan kulit tangan tapak jika pakai stylus">
+                                    <i class="fa-solid fa-hand-pointer"></i>
+                                    <span id="palm-rejection-status">Palm Rejection: Mati</span>
+                                </button>
+
+                                <div class="flex items-center space-x-1 shrink-0">
+                                    <span class="font-bold text-slate-500 text-[9px]">Saiz:</span>
+                                    <button onclick="setPenWidth(3)" class="w-5 h-5 rounded border border-slate-700 flex items-center justify-center text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300" id="size-thin">1</button>
+                                    <button onclick="setPenWidth(6)" class="w-5 h-5 rounded border border-slate-700 flex items-center justify-center text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300 ring-1 ring-slate-400" id="size-medium">2</button>
+                                    <button onclick="setPenWidth(10)" class="w-5 h-5 rounded border border-slate-700 flex items-center justify-center text-[9px] bg-slate-800 hover:bg-slate-700 text-slate-300" id="size-thick">3</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Speech Bubble (KINI DI BAWAH) -->
+                    <div class="bg-slate-950 rounded-2xl p-4 border border-indigo-900 relative flex-grow mt-4 flex flex-col justify-center shadow-inner min-h-[90px]">
+                        <!-- Arrow pointer pointing upwards to the Canvas above -->
+                        <div class="absolute -top-2 left-6 w-3 h-3 bg-slate-950 border-t border-l border-indigo-900 transform rotate-45"></div>
+                        <p id="mascot-speech-text" class="text-slate-300 text-xs leading-relaxed font-semibold">
+                            Buku strategi sedia dibuka! Tunjukkan kekuatan logik pengiraan kamu di papan conteg atas bagi menundukkan musuh.
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-indigo-950 text-[10px] text-slate-500 flex items-center space-x-1.5 font-medium">
+                        <i class="fa-solid fa-circle-info text-cyan-400"></i>
+                        <span>Markah 80% dan ke atas melayakkan murid menerima Sijil Pencapaian 5 Bintang!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: LIVE REVIEW / RETRY -->
+        <div id="screen-live-review" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="ml-card-glowing rounded-2xl p-7 space-y-5">
+                <div class="text-center">
+                    <span class="font-cyber-heading text-[10px] text-cyan-400">ARENA LIVE V2.5</span>
+                    <h2 id="live-review-title" class="font-cyber-heading text-lg text-amber-400 mt-2">SEMAKAN JAWAPAN</h2>
+                    <p id="live-review-note" class="text-sm text-slate-400 mt-3">Skema disorokkan sehingga cikgu menamatkan kuiz.</p>
+                </div>
+                <div id="live-review-list" class="space-y-3"></div>
+                <button id="live-retry-btn" onclick="retryLiveIncorrect()" class="hidden ml-button-cyber w-full py-4 rounded-xl font-cyber-heading text-xs">CUBA SEMULA SOALAN SALAH / TIDAK JAWAB</button>
+                <button id="live-cert-btn" onclick="generateLiveCertificate()" class="hidden ml-button-gold w-full py-4 rounded-xl font-cyber-heading text-xs"><i class="fa-solid fa-trophy mr-2"></i>SIJIL PENCAPAIAN 5 BINTANG</button>
+                <button id="live-home-btn" onclick="LiveArena.requestHome()" class="hidden ml-button-secondary w-full py-4 rounded-xl font-cyber-heading text-xs text-white"><i class="fa-solid fa-house mr-2"></i>MOHON KEMBALI KE MENU UTAMA</button>
+                <div id="live-review-wait" class="text-center bg-slate-950 border border-indigo-800 rounded-xl p-4 text-sm text-slate-400">Kekal di skrin ini sehingga cikgu menamatkan kuiz.</div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: QUIZ RESULT -->
+        <div id="screen-result" class="hidden max-w-2xl mx-auto space-y-8">
+            <div class="ml-card-glowing p-8 text-center space-y-6 relative overflow-hidden rounded-2xl">
+                <div class="space-y-2">
+                    <h2 class="font-cyber-heading text-xs text-amber-400 tracking-widest">MATCH FINISHED!</h2>
+                    <p id="result-unit-subtitle" class="text-slate-400 font-cyber-body text-xl tracking-wider uppercase font-bold">Modul Unit</p>
+                </div>
+
+                <!-- Animated Stars Earned Container -->
+                <div class="flex justify-center items-center space-x-4 py-4" id="result-stars-container">
+                    <!-- Stars rendered here -->
+                </div>
+
+                <!-- Score indicator -->
+                <div class="inline-block bg-slate-950 border-2 border-indigo-900 rounded-2xl p-5 shadow-inner">
+                    <div class="text-[10px] font-cyber-heading text-slate-500 tracking-wider">SKOR PERTANDINGAN</div>
+                    <div class="font-cyber-heading text-lg text-cyan-400 mt-2">
+                        <span id="result-score">0</span> <span class="text-slate-600 font-normal">/</span> <span id="result-total-score">15</span>
+                    </div>
+                </div>
+
+                <!-- Mascot explanation & feedback box -->
+                <div class="bg-slate-950 border border-indigo-950 rounded-2xl p-6 flex flex-col md:flex-row items-center gap-4 text-left">
+                    <div class="w-16 h-16 flex-shrink-0 bg-[#1a1744] p-1 rounded-full border border-cyan-400 overflow-hidden">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="50" cy="50" r="45" fill="#13103c" />
+                            <path d="M20 96 Q24 73 40 69 L60 69 Q76 73 80 96Z" fill="#172554" stroke="#00f0ff" stroke-width="2"/>
+                            <path d="M30 39 Q32 23 50 21 Q68 23 70 39 L67 62 Q59 72 50 73 Q41 72 33 62Z" fill="#d9a066"/>
+                            <path d="M25 37 Q27 15 50 13 Q73 15 75 37Z" fill="#172554" stroke="#fbbf24" stroke-width="2"/>
+                            <path d="M24 37 Q50 31 76 37 L71 42 Q50 37 29 42Z" fill="#0f172a" stroke="#fbbf24"/>
+                            <polygon points="50,18 53,24 60,25 55,30 56,36 50,33 44,36 45,30 40,25 47,24" fill="#fbbf24"/>
+                            <path d="M34 46 L46 50 M66 46 L54 50" stroke="#3f1d0b" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M36 52 Q41 49 46 52 Q41 56 36 52Z M64 52 Q59 49 54 52 Q59 56 64 52Z" fill="#111827"/>
+                            <path d="M50 62 C43 58 36 58 29 53 C34 65 42 67 50 64Z M50 62 C57 58 64 58 71 53 C66 65 58 67 50 64Z" fill="#24150e"/>
+                            <path d="M44 69 Q50 66 56 69" stroke="#7c2d12" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-cyber-heading text-[10px] text-amber-400">GENERAL RAMA BERKATA:</h4>
+                        <p id="result-message-text" class="text-xs md:text-sm text-slate-300 font-semibold mt-1">
+                            Larian yang menakjubkan! Kamu telah mempamerkan kualiti permainan tahap kejohanan. Teruskan perarakan kemenangan ini!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation Action Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
+                    <button onclick="goHome()" class="ml-button-secondary w-full py-3.5 text-white font-cyber-heading text-[10px] tracking-wider transition-all flex items-center justify-center space-x-2 rounded-xl">
+                        <i class="fa-solid fa-house"></i>
+                        <span>MENU ARENA</span>
+                    </button>
+                    
+                    <button onclick="retryQuiz()" class="ml-button-cyber w-full py-3.5 text-white font-cyber-heading text-[10px] tracking-wider transition-all flex items-center justify-center space-x-2 rounded-xl">
+                        <i class="fa-solid fa-arrow-rotate-right"></i>
+                        <span>RE-MATCH</span>
+                    </button>
+
+                    <button id="view-certificate-btn" onclick="generateCertificate()" class="ml-button-gold w-full py-3.5 text-white font-cyber-heading text-[10px] tracking-wider transition-all flex items-center justify-center space-x-2 rounded-xl">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>SIJIL GLORY</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: INTERACTIVE CERTIFICATE -->
+        <div id="screen-certificate" class="hidden space-y-6 max-w-4xl mx-auto">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 no-print ml-card-glowing p-4 rounded-xl">
+                <p class="text-xs font-semibold text-slate-300">
+                    <i class="fa-solid fa-circle-check text-cyan-400 mr-1.5 animate-bounce"></i> Rekod pertempuran disahkan! Sijil Pencapaian Arena sedia untuk dicetak.
+                </p>
+                <div class="flex space-x-2 w-full sm:w-auto">
+                    <button onclick="goHome()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500 text-white font-bold text-xs">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> MENU ARENA
+                    </button>
+                    <button onclick="window.print()" class="flex-1 sm:flex-none ml-button-gold px-5 py-2.5 text-white font-bold text-xs flex items-center justify-center space-x-2 rounded-xl">
+                        <i class="fa-solid fa-print"></i>
+                        <span>CETAK SIJIL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Legends Styled Epic Certificate -->
+            <div id="print-area" class="bg-[#0b0826] border-[16px] border-double border-cyan-400 rounded-3xl p-8 md:p-14 shadow-2xl relative text-center space-y-8 select-none">
+                
+                <!-- Background Decorative Pattern -->
+                <div class="absolute inset-0 opacity-[0.02] pointer-events-none flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-[280px] text-cyan-400"></i>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex justify-center text-amber-400 space-x-2 text-2xl">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-gem"></i>
+                        <i class="fa-solid fa-trophy"></i>
+                        <i class="fa-solid fa-gem"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <h1 class="font-cyber-heading text-sm md:text-xl text-cyan-400 tracking-widest uppercase">SIJIL PENCAPAIAN MYTHIC GLORY</h1>
+                    <p class="text-[10px] md:text-xs font-cyber-body tracking-widest text-slate-400 uppercase font-bold">KSSR Matematik Tahun 5 • Divisyen Terbaik</p>
+                </div>
+
+                <!-- Divider -->
+                <div class="w-1/3 h-1.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent mx-auto"></div>
+
+                <div class="space-y-4">
+                    <p class="text-slate-400 italic font-serif text-sm">Dengan ini diperakui dan dianugerahkan secara rasmi kepada:</p>
+                    <h2 id="cert-recipient-name" class="font-cyber-heading text-xs md:text-md text-amber-400 underline decoration-cyan-400 decoration-wavy underline-offset-8 uppercase font-bold">
+                        HERO AGUNG
+                    </h2>
+                    <p class="text-slate-400 max-w-xl mx-auto text-xs md:text-sm leading-relaxed">
+                        kerana menunjukkan kebijaksanaan, kepantasan logik, dan disiplin minda tahap tertinggi dalam menewaskan siri rintangan matematik divisyen:
+                    </p>
+                    <div class="inline-block bg-[#121133] border border-cyan-500 text-cyan-400 px-6 py-2.5 rounded-full font-cyber-heading text-[10px] font-bold">
+                        <span id="cert-unit-title">Tajuk Modul</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-center items-center space-x-8 py-4">
+                    <div>
+                        <span class="text-[10px] font-cyber-body text-slate-500 tracking-widest block font-bold">BINTANG ARENA</span>
+                        <div id="cert-stars" class="text-amber-400 text-xl mt-1">
+                            ⭐⭐⭐
+                        </div>
+                    </div>
+                    <div class="h-10 w-0.5 bg-indigo-950"></div>
+                    <div>
+                        <span class="text-[10px] font-cyber-body text-slate-500 tracking-widest block font-bold">SKOR PENILAIAN</span>
+                        <div class="font-cyber-heading text-xs text-cyan-400 mt-1">
+                            <span id="cert-score">15</span> / <span id="cert-total">15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature Section -->
+                <div class="grid grid-cols-2 gap-8 pt-8 border-t border-indigo-950 max-w-2xl mx-auto items-end text-left">
+                    <div class="space-y-2">
+                        <div class="h-10 flex items-center justify-start text-cyan-400 italic font-cyber-body text-lg font-bold">
+                            General Rama ⚔️
+                        </div>
+                        <div class="border-t border-indigo-900 pt-1.5">
+                            <p class="text-xs font-bold text-slate-300">General Rama</p>
+                            <p class="text-[10px] text-slate-500">Ketua Komander Divisyen</p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end relative">
+                        <!-- Mythic Gold Stamp Badge -->
+                        <div class="w-20 h-20 relative transform rotate-12 bg-amber-500 rounded-full border-2 border-amber-600 p-2 flex flex-col justify-center items-center shadow-md shadow-amber-950/40">
+                            <!-- Shield within stamp -->
+                            <div class="w-10 h-10 bg-[#0b0826] border-2 border-amber-400 flex items-center justify-center rounded">
+                                <i class="fa-solid fa-trophy text-amber-400 text-sm"></i>
+                            </div>
+                            <span class="text-[8px] font-cyber-heading text-slate-900 leading-none mt-1 font-bold">GLORY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-[#04030f] border-t-4 border-indigo-950 py-6 text-center text-[10px] text-slate-600 space-y-2 font-cyber-body font-bold">
+        <p class="tracking-wide">Format Jilid 1 & Jilid 2 Buku Teks Matematik KSSR Semakan Tahun 5.</p>
+        <p>&copy; 2026 MATH ARENA: MYTHIC CHAMPIONSHIP. Direka khas untuk kawan-kawan pintar Matematik Malaysia. 🇲🇾</p>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        let currentTab = "modul"; 
+        let currentMode = "modul"; 
+        let activeUnit = null;
+        let activeExam = null;
+        let currentQuestionIdx = 0;
+        let userScore = 0;
+        let selectedSet = 'A'; 
+        let quizQuestions = [];
+        let starsRecord = {}; // Key: "unit-{id}-set-{A/B}" or "exam-{id}", Value: stars (0-3)
+        let studentName = "";
+        let arenaPlayMode = "menu";
+        let liveQuestionTimer = null;
+        let liveQuestionAnswered = false;
+        let liveQuestionSeconds = 120;
+        let liveQuestionTotalSeconds = 120;
+        let quizPaused = false;
+        let questionOutcomes = {};
+        let liveOriginalQuestions = [];
+        let liveRound = 1;
+        let liveFinalHistorySaved = false;
+
+        // Scratchpad Whiteboard Canvas state
+        let canvas = null;
+        let ctx = null;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let penColor = '#00f0ff'; // default cyber cyan
+        let penWidth = 6; 
+        let undoStack = [];
+        let redoStack = [];
+        const MAX_STACK_SIZE = 25;
+        let isEraserMode = false;
+        let isPalmRejectionActive = false;
+        let activePointerId = null;
+
+        // Load Initial State
+        window.onload = function() {
+            loadProgress();
+            renderUnits();
+            renderExams();
+            updateGlobalStarsDisplay();
+            setPenColor('#00f0ff');
+            renderQuizHistory();
+            
+            // Check for previous saved name
+            const savedName = localStorage.getItem('ml_student_name_y5');
+            if (savedName) {
+                studentName = savedName;
+                document.getElementById('student-name-input').value = savedName;
+                showNameFeedback(`Hai adik ${studentName}, selamat menjawab kuiz ya! ⭐`, 'text-cyan-400');
+                updateWelcomeGreeting();
+            }
+        };
+
+        function hideArenaScreens() {
+            ['screen-mode','screen-join','screen-waiting','screen-teacher','screen-home','screen-quiz','screen-result','screen-certificate','screen-live-review']
+                .forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        }
+
+        function saveQuizHistory(entry) {
+            const history = JSON.parse(localStorage.getItem('ml_quiz_history_y5_v25') || '[]');
+            history.unshift({...entry, date: new Date().toLocaleString('ms-MY')});
+            localStorage.setItem('ml_quiz_history_y5_v25', JSON.stringify(history.slice(0, 30)));
+            renderQuizHistory();
+        }
+
+        function renderQuizHistory() {
+            const target = document.getElementById('quiz-history-list');
+            if (!target) return;
+            const history = JSON.parse(localStorage.getItem('ml_quiz_history_y5_v25') || '[]');
+            target.innerHTML = history.length ? history.map(item => `
+                <div class="flex justify-between gap-3 bg-[#121133] rounded-lg p-3">
+                    <span><strong class="text-cyan-300">${item.mode === 'live' ? 'Kelas Live' : 'Main Sendiri'}</strong><br>${item.title || 'Kuiz Matematik'} • ${item.date}</span>
+                    <strong class="text-amber-400 whitespace-nowrap">${item.score}/${item.total} (${item.percent}%)</strong>
+                </div>`).join('') : '<p>Belum ada rekod kuiz pada peranti ini.</p>';
+        }
+
+        function getY5QuestionBank() {
+            const bank = [];
+            mathDatabase.units.forEach(unit => unit.questions.forEach((question, index) => bank.push({
+                ...question,
+                _id: `Y5U${unit.id}Q${index + 1}`,
+                _group: `unit-${unit.id}`,
+                _groupTitle: unit.title,
+                _number: index + 1
+            })));
+            mathDatabase.exams.forEach(exam => exam.questions.forEach((question, index) => bank.push({
+                ...question,
+                _id: `Y5E${exam.id}Q${index + 1}`,
+                _group: `exam-${exam.id}`,
+                _groupTitle: exam.title,
+                _number: index + 1
+            })));
+            return bank;
+        }
+        window.getY5QuestionBank = getY5QuestionBank;
+
+        function startLiveQuizFromSession(session, playerName) {
+            arenaPlayMode = 'live';
+            currentMode = 'live';
+            currentQuestionIdx = 0;
+            userScore = 0;
+            questionOutcomes = {};
+            liveRound = 1;
+            liveFinalHistorySaved = false;
+            studentName = playerName;
+            const lookup = new Map(getY5QuestionBank().map(q => [q._id, q]));
+            quizQuestions = session.questionIds.map(id => lookup.get(id)).filter(Boolean);
+            if (session.order === 'shuffle') quizQuestions = shuffleArray([...quizQuestions]);
+            quizQuestions = quizQuestions.map(q => ({...q, _time: Number(session.questionTimes?.[q._id] || session.bulkTime || 120)}));
+            liveOriginalQuestions = [...quizQuestions];
+            activeUnit = { id: 'LIVE', title: 'Arena Kelas Langsung' };
+            activeExam = null;
+            document.getElementById('quiz-theme-badge').innerText = 'MOD KELAS LIVE';
+            document.getElementById('quiz-unit-title').innerText = `Arena ${session.code || ''}`;
+            document.getElementById('total-question-num').innerText = quizQuestions.length;
+            hideArenaScreens();
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('quiz-timer-box').classList.remove('hidden');
+            document.getElementById('time-progress-shell').classList.remove('hidden');
+            loadQuestion();
+            setTimeout(initScratchpad, 100);
+        }
+        window.startLiveQuizFromSession = startLiveQuizFromSession;
+
+        // Switch Tabs: Modul vs Cabaran
+        function switchTab(tab) {
+            currentTab = tab;
+            const btnModul = document.getElementById('tab-modul');
+            const btnCabaran = document.getElementById('tab-cabaran');
+            const contentModul = document.getElementById('content-modul');
+            const contentCabaran = document.getElementById('content-cabaran');
+
+            if (tab === 'modul') {
+                btnModul.className = "ml-button-cyber flex-1 py-4 text-white font-cyber-heading text-xs text-center shadow-md rounded-xl";
+                btnCabaran.className = "ml-button-secondary flex-1 py-4 text-slate-400 hover:text-white font-cyber-heading text-xs text-center shadow-md rounded-xl transition-all";
+                contentModul.classList.remove('hidden');
+                contentCabaran.classList.add('hidden');
+            } else {
+                btnModul.className = "ml-button-secondary flex-1 py-4 text-slate-400 hover:text-white font-cyber-heading text-xs text-center shadow-md rounded-xl transition-all";
+                btnCabaran.className = "ml-button-gold flex-1 py-4 text-white font-cyber-heading text-xs text-center shadow-md rounded-xl";
+                contentModul.classList.add('hidden');
+                contentCabaran.classList.remove('hidden');
+            }
+        }
+
+        // Update welcome header dynamically with pupil's name
+        function updateWelcomeGreeting() {
+            const welcomeTitle = document.getElementById('welcome-title');
+            if (welcomeTitle && studentName) {
+                welcomeTitle.innerText = `Hai adik ${studentName}! Saya General Rama! ⚔️`;
+            }
+        }
+
+        // Save Student Name via Save Button
+        function saveStudentNameBtn() {
+            const inputVal = document.getElementById('student-name-input').value.trim();
+            if (inputVal === "") {
+                showNameFeedback("Taip nama hero kamu dahulu sebelum pertempuran! ⚔️", "text-red-400");
+                playSound('incorrect');
+                return;
+            }
+            
+            studentName = inputVal;
+            localStorage.setItem('ml_student_name_y5', studentName);
+            showNameFeedback(`Hai adik ${studentName}, selamat menjawab kuiz ya! ⭐`, "text-cyan-400");
+            updateWelcomeGreeting();
+            playSound('correct');
+        }
+
+        function showNameFeedback(msg, textClass) {
+            const feedbackEl = document.getElementById('name-save-feedback');
+            feedbackEl.innerText = msg;
+            feedbackEl.className = `text-[11px] font-bold transition-all duration-300 opacity-100 ${textClass}`;
+        }
+
+        // Load progress from Local Storage
+        function loadProgress() {
+            try {
+                const data = localStorage.getItem('ml_stars_record_y5');
+                if (data) {
+                    starsRecord = JSON.parse(data);
+                }
+            } catch (e) {
+                console.error("Gagal membaca rekod kemajuan: ", e);
+            }
+        }
+
+        // Save progress to Local Storage
+        function saveProgress(key, stars) {
+            try {
+                const existing = starsRecord[key] || 0;
+                if (stars > existing) {
+                    starsRecord[key] = stars;
+                    localStorage.setItem('ml_stars_record_y5', JSON.stringify(starsRecord));
+                }
+                updateGlobalStarsDisplay();
+            } catch (e) {
+                console.error("Gagal menyimpan rekod kemajuan: ", e);
+            }
+        }
+
+        // Confirm Progress Reset
+        function confirmResetProgress() {
+            const confirmBox = confirm("Adakah anda pasti mahu set semula semua kemajuan dan bintang dalam arena ini?");
+            if (confirmBox) {
+                localStorage.removeItem('ml_stars_record_y5');
+                starsRecord = {};
+
+                // Remove any mid-quiz sessions
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith('ml_session_y5_')) {
+                        localStorage.removeItem(key);
+                    }
+                });
+
+                updateGlobalStarsDisplay();
+                renderUnits();
+                renderExams();
+            }
+        }
+
+        // Update Stars and Rank display in Header
+        function updateGlobalStarsDisplay() {
+            let total = 0;
+            for (let key in starsRecord) {
+                total += starsRecord[key];
+            }
+            document.getElementById('global-stars-count').innerText = total;
+
+            // Determine Rank
+            let rank = "Warrior III";
+            if (total >= 45) rank = "Mythic Glory 🌟";
+            else if (total >= 36) rank = "Mythic 🌟";
+            else if (total >= 28) rank = "Legend I 🦅";
+            else if (total >= 20) rank = "Epic V 🔮";
+            else if (total >= 12) rank = "Grandmaster I 👑";
+            else if (total >= 5) rank = "Master II ⚔️";
+            
+            document.getElementById('rank-display').innerText = rank;
+        }
+
+        // Render Units with Select Set
+        function renderUnits() {
+            const container = document.getElementById('units-container');
+            container.innerHTML = '';
+
+            mathDatabase.units.forEach((unit) => {
+                const recordKeyA = `unit-${unit.id}-set-A`;
+                const recordKeyB = `unit-${unit.id}-set-B`;
+                
+                const starsA = starsRecord[recordKeyA] || 0;
+                const starsB = starsRecord[recordKeyB] || 0;
+
+                let starsHtmlA = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtmlA += (i <= starsA) ? '⭐' : '🖤';
+                }
+
+                let starsHtmlB = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtmlB += (i <= starsB) ? '⭐' : '🖤';
+                }
+
+                const unitCard = document.createElement('div');
+                unitCard.className = "ml-card-glowing p-5 rounded-2xl flex flex-col justify-between space-y-4 text-left";
+                unitCard.innerHTML = `
+                    <div class="space-y-2">
+                        <span class="bg-indigo-950 text-cyan-400 border border-cyan-500 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">UNIT ${unit.id}</span>
+                        <h3 class="font-cyber-heading text-xs text-amber-400 leading-snug uppercase tracking-wide">${unit.title}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed font-semibold font-cyber-body text-sm">${unit.description}</p>
+                    </div>
+
+                    <div class="border-t border-slate-700/40 pt-3 space-y-3">
+                        <!-- Set A selection -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-300 font-cyber-heading">SET A (CABARAN UTAMA)</span>
+                                <div class="text-[10px] mt-0.5">${starsHtmlA}</div>
+                            </div>
+                            <button onclick="startQuiz('modul', ${unit.id}, 'A')" class="ml-button-cyber text-[9px] font-cyber-heading px-3 py-1.5 text-white shadow-sm rounded-xl">SERANG A</button>
+                        </div>
+                        
+                        <!-- Set B selection -->
+                        <div class="flex items-center justify-between gap-2 border-t border-slate-700/20 pt-2.5">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-300 font-cyber-heading">SET B (ALTERNATIF ARENA)</span>
+                                <div class="text-[10px] mt-0.5">${starsHtmlB}</div>
+                            </div>
+                            <button onclick="startQuiz('modul', ${unit.id}, 'B')" class="ml-button-gold text-[9px] font-cyber-heading px-3 py-1.5 text-white shadow-sm rounded-xl">SERANG B</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(unitCard);
+            });
+        }
+
+        // Render Mixed Exams
+        function renderExams() {
+            const container = document.getElementById('exams-container');
+            container.innerHTML = '';
+
+            mathDatabase.exams.forEach((exam) => {
+                const recordKey = `exam-${exam.id}`;
+                const stars = starsRecord[recordKey] || 0;
+
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtml += (i <= stars) ? '⭐' : '🖤';
+                }
+
+                const examCard = document.createElement('div');
+                examCard.className = "ml-card-gold p-5 rounded-2xl flex flex-col justify-between space-y-4 text-left";
+                examCard.innerHTML = `
+                    <div class="space-y-2">
+                        <span class="bg-[#2a1d04] text-amber-400 border border-amber-500 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">KERTAS PEPERIKSAAN ${exam.id}</span>
+                        <h3 class="font-cyber-heading text-xs text-amber-400 leading-snug uppercase tracking-wider">${exam.title}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed font-semibold font-cyber-body text-sm">${exam.description}</p>
+                    </div>
+
+                    <div class="border-t border-amber-700/40 pt-3 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 font-cyber-heading">PENCAPAIAN</span>
+                            <div class="text-[10px] mt-0.5">${starsHtml}</div>
+                        </div>
+                        <button onclick="startQuiz('exam', ${exam.id})" class="ml-button-gold text-[9px] font-cyber-heading px-3 py-1.5 text-white shadow-sm rounded-xl">MULA CABARAN</button>
+                    </div>
+                `;
+                container.appendChild(examCard);
+            });
+        }
+
+        // Go back to main layout
+        function goHome() {
+            if (arenaPlayMode === 'live') {
+                window.LiveArena?.requestHome();
+                return;
+            }
+            arenaPlayMode = 'solo';
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('screen-mode').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.add('hidden');
+            renderUnits();
+            renderExams();
+        }
+
+        function confirmExitQuiz() {
+            if (arenaPlayMode === 'live') {
+                alert("Dalam Mod Kelas, murid perlu habiskan permainan dan mohon kebenaran cikgu untuk kembali ke menu.");
+                return;
+            }
+            const leave = confirm("Adakah anda mahu membatalkan perlawanan ini? Kemajuan semasa akan hilang.");
+            if (leave) {
+                goHome();
+            }
+        }
+
+        // Shuffling algorithm helper
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Start Quiz Engine
+        function startQuiz(mode, id, set = 'A', forceRestart = false) {
+            initAudio();
+            arenaPlayMode = 'solo';
+            questionOutcomes = {};
+            currentMode = mode;
+            selectedSet = set;
+            currentQuestionIdx = 0;
+            userScore = 0;
+
+            const sessionKey = `ml_session_y5_${mode}_${id}_${set}`;
+            const savedSession = localStorage.getItem(sessionKey);
+
+            if (savedSession && !forceRestart) {
+                showResumeModal(mode, id, set, sessionKey, savedSession);
+                return;
+            }
+
+            if (mode === 'modul') {
+                activeUnit = mathDatabase.units.find(u => u.id === id);
+                activeExam = null;
+                document.getElementById('quiz-theme-badge').innerText = `MODUL UNIT ${activeUnit.id}`;
+                document.getElementById('quiz-unit-title').innerText = `${activeUnit.title} (SET ${selectedSet})`;
+
+                const originalQuestions = [...activeUnit.questions];
+                const shuffledPool = shuffleArray(originalQuestions);
+
+                // Slice questions to get exactly 15
+                quizQuestions = shuffledPool.slice(0, 15);
+                if (selectedSet === 'B') {
+                    quizQuestions = shuffleArray(quizQuestions);
+                }
+            } else {
+                activeExam = mathDatabase.exams.find(e => e.id === id);
+                activeUnit = null;
+                document.getElementById('quiz-theme-badge').innerText = `CABARAN PENGETAHUAN ${activeExam.id}`;
+                document.getElementById('quiz-unit-title').innerText = activeExam.title;
+
+                quizQuestions = shuffleArray([...activeExam.questions]);
+            }
+
+            document.getElementById('total-question-num').innerText = quizQuestions.length;
+
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.add('hidden');
+            document.getElementById('quiz-timer-box').classList.remove('hidden');
+            document.getElementById('time-progress-shell').classList.remove('hidden');
+
+            saveActiveSession(0);
+            loadQuestion();
+
+            setTimeout(() => {
+                initScratchpad();
+            }, 100);
+        }
+
+        // Save active session state
+        function saveActiveSession(nextIndex) {
+            if (arenaPlayMode === 'live') return;
+            const id = (currentMode === 'modul') ? activeUnit.id : activeExam.id;
+            const sessionKey = `ml_session_y5_${currentMode}_${id}_${selectedSet}`;
+            const sessionData = {
+                mode: currentMode,
+                id: id,
+                set: selectedSet,
+                questions: quizQuestions,
+                currentIdx: nextIndex,
+                score: userScore,
+                secondsLeft: liveQuestionSeconds,
+                outcomes: questionOutcomes
+            };
+            localStorage.setItem(sessionKey, JSON.stringify(sessionData));
+        }
+
+        // Show a beautiful MLBB styled resume modal
+        function showResumeModal(mode, id, set, sessionKey, savedSessionStr) {
+            const session = JSON.parse(savedSessionStr);
+            const modal = document.createElement('div');
+            modal.id = 'resume-modal';
+            modal.className = "fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[100] flex items-center justify-center p-4";
+            
+            const titleText = (mode === 'modul') ? `Unit ${id} (Set ${set})` : `Kertas Peperiksaan ${id}`;
+            const progressText = `Soalan ${session.currentIdx + 1} / 15`;
+            
+            modal.innerHTML = `
+                <div class="ml-card-glowing max-w-md w-full p-6 rounded-2xl text-center space-y-6">
+                    <div class="text-amber-400 text-4xl">
+                        <i class="fa-solid fa-shield-halved animate-pulse"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-cyber-heading text-sm text-cyan-400 tracking-wider uppercase">RE-DEPLOY DETECTED! 🛡️</h3>
+                        <p class="text-xs text-slate-300 font-cyber-body text-base leading-relaxed">
+                            Rekod kemajuan tidak selesai dikesan untuk <strong class="text-white">${titleText}</strong> pada <strong class="text-amber-400">${progressText}</strong>. Adakah anda ingin menyambung semula pertempuran?
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <button id="btn-restart-session" class="ml-button-secondary py-3 text-xs font-bold text-slate-400 rounded-xl uppercase tracking-wider font-cyber-heading transition-all">
+                            MULA BARU
+                        </button>
+                        <button id="btn-resume-session" class="ml-button-cyber py-3 text-xs font-bold text-white rounded-xl uppercase tracking-wider font-cyber-heading transition-all">
+                            SAMBUNG
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('btn-restart-session').onclick = () => {
+                localStorage.removeItem(sessionKey);
+                document.body.removeChild(modal);
+                startQuiz(mode, id, set, true);
+            };
+            
+            document.getElementById('btn-resume-session').onclick = () => {
+                document.body.removeChild(modal);
+                resumeQuiz(session, sessionKey);
+            };
+        }
+
+        // Resume session smoothly
+        function resumeQuiz(session, sessionKey) {
+            currentMode = session.mode;
+            selectedSet = session.set;
+            currentQuestionIdx = session.currentIdx;
+            userScore = session.score;
+            quizQuestions = session.questions;
+            questionOutcomes = session.outcomes || {};
+            if (quizQuestions[currentQuestionIdx]) quizQuestions[currentQuestionIdx]._time = Number(session.secondsLeft || quizQuestions[currentQuestionIdx]._time || 120);
+            
+            if (currentMode === 'modul') {
+                activeUnit = mathDatabase.units.find(u => u.id === session.id);
+                activeExam = null;
+                document.getElementById('quiz-theme-badge').innerText = `MODUL UNIT ${activeUnit.id}`;
+                document.getElementById('quiz-unit-title').innerText = `${activeUnit.title} (SET ${selectedSet})`;
+            } else {
+                activeExam = mathDatabase.exams.find(e => e.id === session.id);
+                activeUnit = null;
+                document.getElementById('quiz-theme-badge').innerText = `KERTAS CABARAN ${activeExam.id}`;
+                document.getElementById('quiz-unit-title').innerText = activeExam.title;
+            }
+            
+            document.getElementById('total-question-num').innerText = quizQuestions.length;
+            
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.add('hidden');
+            document.getElementById('quiz-timer-box').classList.remove('hidden');
+            document.getElementById('time-progress-shell').classList.remove('hidden');
+            
+            loadQuestion();
+            
+            setTimeout(() => {
+                initScratchpad();
+            }, 100);
+        }
+
+        // Load Question details onto UI
+        function loadQuestion() {
+            const questionData = quizQuestions[currentQuestionIdx];
+            liveQuestionAnswered = false;
+            
+            document.getElementById('current-question-num').innerText = currentQuestionIdx + 1;
+            const progressPct = ((currentQuestionIdx + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPct}%`;
+
+            document.getElementById('quiz-question-text').innerHTML = questionData.q;
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            const choices = questionData.options.map((opt, idx) => ({ text: opt, isCorrect: idx === questionData.ans }));
+            const shuffledChoices = shuffleArray([...choices]);
+
+            shuffledChoices.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-slate-900/60 border border-slate-700 hover:border-cyan-400 hover:bg-slate-800 transition-all font-semibold text-slate-200 focus:outline-none flex items-center space-x-3";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center font-cyber-heading text-slate-500 font-bold shrink-0 text-xs">${idx + 1}</span>
+                    <span class="text-xs md:text-sm leading-relaxed font-cyber-body text-base font-bold">${opt.text}</span>
+                `;
+                btn.onclick = () => selectOption(opt.isCorrect, btn, shuffledChoices);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('mascot-status').innerText = "BERSEDIA";
+            document.getElementById('mascot-status').className = "bg-indigo-950 text-cyan-400 text-[8px] font-bold px-2 py-0.5 rounded border border-cyan-500 uppercase tracking-wider font-cyber-heading";
+            document.getElementById('mascot-speech-text').innerText = "Analisis musuh sedang berjalan! Fikirkan logik pengiraan terbaik, sedia menyerang.";
+
+            clearScratchpad();
+            document.getElementById('next-question-btn').disabled = true;
+
+            updateQuizStarsVisual();
+            startLiveTimer(Number(questionData._time || 120));
+        }
+
+        function startLiveTimer(seconds) {
+            clearInterval(liveQuestionTimer);
+            liveQuestionTotalSeconds = Math.max(1, seconds);
+            liveQuestionSeconds = liveQuestionTotalSeconds;
+            quizPaused = false;
+            updatePauseButton();
+            const timer = document.getElementById('quiz-timer');
+            const render = () => {
+                const min = Math.floor(liveQuestionSeconds / 60);
+                const sec = liveQuestionSeconds % 60;
+                timer.innerText = `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+                timer.className = `font-mono text-lg ${liveQuestionSeconds <= 10 ? 'text-rose-400 animate-pulse' : 'text-amber-400'}`;
+                document.getElementById('time-progress-bar').style.width = `${Math.max(0, liveQuestionSeconds / liveQuestionTotalSeconds * 100)}%`;
+            };
+            render();
+            liveQuestionTimer = setInterval(() => {
+                if (quizPaused) return;
+                liveQuestionSeconds--;
+                render();
+                if (liveQuestionSeconds <= 0) {
+                    clearInterval(liveQuestionTimer);
+                    if (!liveQuestionAnswered) selectOption(false, null, [], true);
+                }
+            }, 1000);
+        }
+
+        function updatePauseButton() {
+            const btn = document.getElementById('pause-quiz-btn');
+            if (!btn) return;
+            btn.innerHTML = quizPaused ? '<i class="fa-solid fa-play mr-1"></i>RESUME' : '<i class="fa-solid fa-pause mr-1"></i>PAUSE';
+            btn.className = `block text-[9px] mx-auto mt-1 ${quizPaused ? 'text-emerald-400' : 'text-cyan-400'}`;
+        }
+
+        function toggleQuizPause() {
+            if (liveQuestionAnswered) return;
+            quizPaused = !quizPaused;
+            updatePauseButton();
+            const options = document.getElementById('quiz-options-container');
+            options.classList.toggle('pointer-events-none', quizPaused);
+            options.classList.toggle('opacity-40', quizPaused);
+            if (arenaPlayMode === 'live') window.LiveArena?.setPauseState(quizPaused, liveQuestionSeconds);
+            else saveActiveSession(currentQuestionIdx);
+        }
+        window.toggleQuizPause = toggleQuizPause;
+
+        // Select Option & Verify
+        function selectOption(isCorrect, selectedButton, shuffledChoices, timedOut = false) {
+            if (liveQuestionAnswered) return;
+            liveQuestionAnswered = true;
+            clearInterval(liveQuestionTimer);
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+                buttons[i].classList.remove('hover:border-cyan-400', 'hover:bg-slate-800');
+            }
+
+            const questionData = quizQuestions[currentQuestionIdx];
+            const buttonIndex = selectedButton ? Array.from(buttons).indexOf(selectedButton) : -1;
+            const selectedChoice = buttonIndex >= 0 ? shuffledChoices[buttonIndex] : null;
+            const answerText = selectedChoice?.text || '';
+            const prior = questionOutcomes[questionData._id] || {attempts: 0, status: 'unanswered', answers: []};
+            const attempt = Math.min(3, Number(prior.attempts || 0) + 1);
+            const status = timedOut ? 'unanswered' : (isCorrect ? 'correct' : 'wrong');
+            if (isCorrect && prior.status !== 'correct') userScore++;
+            questionOutcomes[questionData._id] = {
+                attempts: attempt,
+                status,
+                answer: answerText,
+                answers: [...(prior.answers || []), {attempt, status, answer: answerText}]
+            };
+
+            if (isCorrect) {
+                playSound('correct');
+                
+                selectedButton?.classList.add('border-emerald-500', 'bg-emerald-950/40', 'text-emerald-300');
+                selectedButton?.querySelector('span')?.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+                
+                document.getElementById('mascot-status').innerText = "CORRECT!";
+                document.getElementById('mascot-status').className = "bg-emerald-800 text-emerald-200 text-[8px] font-bold px-2 py-0.5 rounded border border-emerald-500 uppercase tracking-wider font-cyber-heading";
+                
+                document.getElementById('mascot-speech-text').innerHTML = `
+                    <span class="text-emerald-400 font-cyber-heading text-xs tracking-wider block mb-1 font-bold">SAVAGE ATTACK!</span>
+                    Jawapan telah direkodkan. Skema hanya dibuka selepas cikgu menamatkan kuiz.
+                `;
+            } else {
+                playSound('incorrect');
+                
+                selectedButton?.classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-300');
+                selectedButton?.querySelector('span')?.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+                
+                document.getElementById('mascot-status').innerText = "SLAIN!";
+                document.getElementById('mascot-status').className = "bg-rose-800 text-rose-200 text-[8px] font-bold px-2 py-0.5 rounded border border-rose-500 uppercase tracking-wider font-cyber-heading";
+                
+                document.getElementById('mascot-speech-text').innerHTML = `
+                    <span class="text-rose-400 font-cyber-heading text-xs tracking-wider block mb-1 font-bold">${timedOut ? 'MASA TAMAT!' : 'SHIELD BROKEN!'}</span>
+                    ${timedOut ? 'Soalan ditanda Tidak Jawab.' : 'Jawapan telah direkodkan.'} Skema masih disorokkan.
+                `;
+            }
+
+            document.getElementById('next-question-btn').disabled = false;
+            updateQuizStarsVisual();
+
+            saveActiveSession(currentQuestionIdx + 1);
+            if (arenaPlayMode === 'live') {
+                window.LiveArena?.recordAnswer({
+                    questionId: questionData._id,
+                    correct: Boolean(isCorrect),
+                    questionNumber: Object.keys(questionOutcomes).length,
+                    score: userScore,
+                    total: liveOriginalQuestions.length,
+                    timedOut: Boolean(timedOut),
+                    status,
+                    answer: answerText,
+                    attempt
+                });
+            }
+        }
+
+        function updateQuizStarsVisual() {
+            const container = document.getElementById('quiz-stars-visual');
+            container.innerHTML = '';
+            
+            const stars = calculateStars(userScore);
+            for (let i = 1; i <= 5; i++) {
+                if (i <= stars) {
+                    container.innerHTML += '<span class="text-sm text-amber-400">⭐</span>';
+                } else {
+                    container.innerHTML += '<span class="text-sm opacity-20">🖤</span>';
+                }
+            }
+        }
+
+        function calculateStars(score) {
+            const total = Math.max(1, arenaPlayMode === 'live' ? liveOriginalQuestions.length : quizQuestions.length);
+            const pct = score / total * 100;
+            if (pct >= 80) return 5;
+            if (pct >= 65) return 4;
+            if (pct >= 50) return 3;
+            if (pct >= 35) return 2;
+            if (pct > 0) return 1;
+            return 0;
+        }
+
+        function handleNextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            playSound('victory');
+            clearInterval(liveQuestionTimer);
+            
+            const starsAchieved = calculateStars(userScore);
+            if (arenaPlayMode === 'live') {
+                window.LiveArena?.finishPlayer(userScore, liveOriginalQuestions.length, questionOutcomes);
+                document.getElementById('screen-quiz').classList.add('hidden');
+                showLiveReview(false);
+                return;
+            }
+            const recordKey = (currentMode === 'modul') ? `unit-${activeUnit.id}-set-${selectedSet}` : `exam-${activeExam.id}`;
+            saveProgress(recordKey, starsAchieved);
+
+            // Clear any active session saved state for this unit/set
+            const sessionKey = `ml_session_y5_${currentMode}_${(currentMode === 'modul') ? activeUnit.id : activeExam.id}_${selectedSet}`;
+            localStorage.removeItem(sessionKey);
+
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            document.getElementById('result-unit-subtitle').innerText = (currentMode === 'modul') ? `${activeUnit.title} (SET ${selectedSet})` : activeExam.title;
+            document.getElementById('result-score').innerText = userScore;
+            document.getElementById('result-total-score').innerText = quizQuestions.length;
+
+            const resultStarsContainer = document.getElementById('result-stars-container');
+            resultStarsContainer.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const icon = document.createElement('span');
+                if (i <= starsAchieved) {
+                    icon.className = "text-4xl md:text-5xl animate-bounce";
+                    icon.innerHTML = "⭐";
+                } else {
+                    icon.className = "text-4xl md:text-5xl opacity-20";
+                    icon.innerHTML = "🖤";
+                }
+                resultStarsContainer.appendChild(icon);
+            }
+
+            let comment = "";
+            if (starsAchieved === 5) {
+                comment = "LEGENDARY VICTORY! Kemahiran menakjubkan. Strategi pengiraan kamu layak diiktiraf sebagai peringkat antarabangsa!";
+            } else if (starsAchieved >= 3) {
+                comment = "VICTORY! Prestasi yang sangat hebat. Jom tandingi rekod kamu sekali lagi untuk memenangi bintang mutlak!";
+            } else if (starsAchieved >= 1) {
+                comment = "MATCH WON! Rintangan berjaya diletasi. Kutip bintang pertama divisyen ini dan mara ke peringkat seterusnya!";
+            } else {
+                comment = "DEFEAT! Tiada masalah hero, kembali merancang taktik pengiraan di re-match seterusnya!";
+            }
+            document.getElementById('result-message-text').innerText = comment;
+
+            const certBtn = document.getElementById('view-certificate-btn');
+            if (userScore / quizQuestions.length >= 0.8) {
+                certBtn.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                certBtn.classList.add('opacity-50', 'pointer-events-none');
+            }
+            const percent = Math.round(userScore / quizQuestions.length * 100);
+            saveQuizHistory({mode:'solo', title:document.getElementById('quiz-unit-title').innerText, score:userScore, total:quizQuestions.length, percent});
+        }
+
+        function showLiveReview(revealAnswers = false) {
+            clearInterval(liveQuestionTimer);
+            hideArenaScreens();
+            document.getElementById('screen-live-review').classList.remove('hidden');
+            const wrongRetry = liveOriginalQuestions.filter(q => {
+                const result = questionOutcomes[q._id];
+                return (!result || result.status !== 'correct') && Number(result?.attempts || 0) < 3;
+            });
+            document.getElementById('live-review-title').innerText = revealAnswers ? 'SUMMARY AKHIR & SKEMA' : `SEMAKAN CUBAAN ${liveRound}`;
+            document.getElementById('live-review-note').innerText = revealAnswers
+                ? 'Cikgu telah menamatkan kuiz. Jawapan betul dan penerangan kini dibuka.'
+                : 'Skema masih disorokkan. Murid kekal di sini sehingga cikgu menamatkan kuiz.';
+            document.getElementById('live-review-list').innerHTML = liveOriginalQuestions.map((q,index) => {
+                const result = questionOutcomes[q._id] || {status:'unanswered', attempts:0, answer:''};
+                const color = result.status === 'correct' ? 'emerald' : result.status === 'wrong' ? 'rose' : 'amber';
+                const label = result.status === 'correct' ? 'BETUL' : result.status === 'wrong' ? 'SALAH' : 'TIDAK JAWAB';
+                return `<div class="bg-slate-950 border border-${color}-800 rounded-xl p-4">
+                    <div class="flex justify-between gap-3"><strong class="text-slate-200">S${index+1}. ${q.q}</strong><span class="text-${color}-400 font-bold">${label}</span></div>
+                    <p class="text-xs text-slate-500 mt-2">Jawapan anda: <strong class="text-slate-300">${result.answer || '—'}</strong> • Cubaan ${result.attempts || 0}/3</p>
+                    ${revealAnswers ? `<div class="mt-3 bg-emerald-950/30 border border-emerald-800 rounded-lg p-3 text-sm"><strong class="text-emerald-400">Jawapan betul: ${q.options[q.ans]}</strong><p class="text-slate-300 mt-1">${q.explain}</p></div>` : ''}
+                </div>`;
+            }).join('');
+            const retry = document.getElementById('live-retry-btn');
+            retry.classList.toggle('hidden', revealAnswers || !wrongRetry.length);
+            document.getElementById('live-review-wait').classList.toggle('hidden', revealAnswers);
+            const total = liveOriginalQuestions.length;
+            const percent = Math.round(userScore / Math.max(1,total) * 100);
+            document.getElementById('live-cert-btn').classList.toggle('hidden', !revealAnswers || percent < 80);
+            document.getElementById('live-home-btn').classList.toggle('hidden', !revealAnswers);
+            if (revealAnswers) {
+                if (!liveFinalHistorySaved) {
+                    saveQuizHistory({mode:'live', title:`Kelas ${window.LiveArena?.getCode?.() || ''}`, score:userScore, total, percent});
+                    liveFinalHistorySaved = true;
+                }
+            }
+        }
+        window.showLiveReview = showLiveReview;
+
+        function retryLiveIncorrect() {
+            const retrySet = liveOriginalQuestions.filter(q => {
+                const result = questionOutcomes[q._id];
+                return (!result || result.status !== 'correct') && Number(result?.attempts || 0) < 3;
+            });
+            if (!retrySet.length) return;
+            liveRound = Math.min(3, liveRound + 1);
+            quizQuestions = shuffleArray([...retrySet]);
+            currentQuestionIdx = 0;
+            hideArenaScreens();
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            loadQuestion();
+        }
+        window.retryLiveIncorrect = retryLiveIncorrect;
+
+        function generateLiveCertificate() {
+            currentMode = 'modul';
+            activeUnit = {id:'LIVE', title:`Arena Kelas ${window.LiveArena?.getCode?.() || ''}`};
+            selectedSet = 'LIVE';
+            quizQuestions = liveOriginalQuestions;
+            generateCertificate();
+        }
+        window.generateLiveCertificate = generateLiveCertificate;
+
+        function retryQuiz() {
+            if (arenaPlayMode === 'live') {
+                alert('Re-match tidak tersedia dalam Mod Kelas.');
+                return;
+            }
+            if (currentMode === 'modul') {
+                startQuiz('modul', activeUnit.id, selectedSet);
+            } else {
+                startQuiz('exam', activeExam.id);
+            }
+        }
+
+        function generateCertificate() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.remove('hidden');
+
+            const nameEl = document.getElementById('cert-recipient-name');
+            if (studentName.trim() !== "") {
+                nameEl.innerText = studentName.toUpperCase();
+            } else {
+                nameEl.innerText = "HERO MYTHIC";
+            }
+
+            document.getElementById('cert-unit-title').innerText = (currentMode === 'modul') ? `${activeUnit.title} (SET ${selectedSet})` : activeExam.title;
+            document.getElementById('cert-score').innerText = userScore;
+            document.getElementById('cert-total').innerText = quizQuestions.length;
+
+            const certStarsContainer = document.getElementById('cert-stars');
+            certStarsContainer.innerHTML = '';
+            const count = calculateStars(userScore);
+            for (let i = 1; i <= 5; i++) {
+                if (i <= count) {
+                    certStarsContainer.innerHTML += '<span class="mx-0.5">⭐</span>';
+                } else {
+                    certStarsContainer.innerHTML += '<span class="mx-0.5 opacity-20">🖤</span>';
+                }
+            }
+        }
+
+        function saveCanvasState() {
+            if (!canvas || !ctx) return;
+            const state = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            undoStack.push(state);
+            if (undoStack.length > MAX_STACK_SIZE) {
+                undoStack.shift();
+            }
+            redoStack = []; 
+            updateUndoRedoButtons();
+        }
+
+        function undoCanvas() {
+            if (undoStack.length === 0 || !canvas || !ctx) return;
+            const currentState = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            redoStack.push(currentState);
+            
+            const prevState = undoStack.pop();
+            if (prevState.width === canvas.width && prevState.height === canvas.height) {
+                ctx.putImageData(prevState, 0, 0);
+            }
+            updateUndoRedoButtons();
+        }
+
+        function redoCanvas() {
+            if (redoStack.length === 0 || !canvas || !ctx) return;
+            const currentState = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            undoStack.push(currentState);
+            
+            const nextState = redoStack.pop();
+            if (nextState.width === canvas.width && nextState.height === canvas.height) {
+                ctx.putImageData(nextState, 0, 0);
+            }
+            updateUndoRedoButtons();
+        }
+
+        function updateUndoRedoButtons() {
+            const undoBtn = document.getElementById('btn-undo');
+            const redoBtn = document.getElementById('btn-redo');
+            if (undoBtn) undoBtn.disabled = (undoStack.length === 0);
+            if (redoBtn) redoBtn.disabled = (redoStack.length === 0);
+        }
+
+        function toggleEraser() {
+            if (!canvas || !ctx) return;
+            isEraserMode = !isEraserMode;
+            const eraserBtn = document.getElementById('tool-eraser');
+            
+            if (isEraserMode) {
+                ctx.globalCompositeOperation = 'destination-out';
+                eraserBtn.className = "px-2 py-0.5 rounded border border-red-500 bg-red-950 text-red-200 text-[9px] flex items-center gap-1";
+                setPenColorHighlight(null);
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                eraserBtn.className = "px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-[9px] text-slate-300 flex items-center gap-1";
+                setPenColorHighlight(penColor);
+            }
+        }
+
+        function togglePalmRejection() {
+            isPalmRejectionActive = !isPalmRejectionActive;
+            const btn = document.getElementById('palm-rejection-btn');
+            const statusText = document.getElementById('palm-rejection-status');
+            
+            if (isPalmRejectionActive) {
+                btn.className = "px-2 py-1 rounded border border-emerald-500 bg-[#0f3c24] text-emerald-200 text-[9px] flex items-center gap-1 font-bold";
+                statusText.innerHTML = "Palm Rejection: Aktif ✍️";
+                document.getElementById('mascot-speech-text').innerHTML = `
+                    <span class="text-cyan-400 font-cyber-heading text-xs tracking-wider block mb-1 font-bold font-cyber-body text-base">PALM REJECTION AKTIF!</span>
+                    Gunakan <strong>stylus/pen pintar sahaja</strong> untuk melukis pengiraan kamu. Sentuhan tapak tangan tidak akan melakar.
+                `;
+            } else {
+                btn.className = "px-2 py-1 rounded border border-indigo-900 bg-slate-800 text-[9px] flex items-center gap-1 text-slate-400";
+                statusText.innerHTML = "Palm Rejection: Mati";
+            }
+        }
+
+        function initScratchpad() {
+            canvas = document.getElementById('scratch-canvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+
+            resizeCanvas();
+
+            undoStack = [];
+            redoStack = [];
+            updateUndoRedoButtons();
+
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            canvas.addEventListener('pointerdown', handlePointerDown);
+            canvas.addEventListener('pointermove', handlePointerMove);
+            canvas.addEventListener('pointerup', handlePointerUp);
+            canvas.addEventListener('pointercancel', handlePointerUp);
+            canvas.addEventListener('pointerleave', handlePointerUp);
+        }
+
+        function handlePointerDown(e) {
+            if (isPalmRejectionActive && e.pointerType === 'touch') {
+                return;
+            }
+
+            if (activePointerId !== null) return;
+            activePointerId = e.pointerId;
+
+            try {
+                canvas.setPointerCapture(e.pointerId);
+            } catch(err) {}
+
+            isDrawing = true;
+            saveCanvasState();
+
+            const coords = getCanvasCoords(e);
+            lastX = coords.x;
+            lastY = coords.y;
+            
+            drawStroke(coords.x, coords.y);
+        }
+
+        function handlePointerMove(e) {
+            if (!isDrawing || e.pointerId !== activePointerId) return;
+            const coords = getCanvasCoords(e);
+            drawStroke(coords.x, coords.y);
+        }
+
+        function handlePointerUp(e) {
+            if (e.pointerId !== activePointerId) return;
+            isDrawing = false;
+            activePointerId = null;
+            try {
+                canvas.releasePointerCapture(e.pointerId);
+            } catch(err) {}
+        }
+
+        function getCanvasCoords(eventTarget) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (eventTarget.clientX - rect.left) * (canvas.width / rect.width),
+                y: (eventTarget.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function drawStroke(currentX, currentY) {
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(currentX, currentY);
+            ctx.strokeStyle = penColor;
+            ctx.lineWidth = penWidth;
+            ctx.stroke();
+            lastX = currentX;
+            lastY = currentY;
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(canvas, 0, 0);
+
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            if (isEraserMode) {
+                ctx.globalCompositeOperation = 'destination-out';
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+            }
+
+            ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, canvas.width, canvas.height);
+        }
+
+        function clearScratchpad() {
+            if (!canvas || !ctx) return;
+            saveCanvasState();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function setPenColor(color) {
+            if (isEraserMode) {
+                isEraserMode = false;
+                ctx.globalCompositeOperation = 'source-over';
+                const eraserBtn = document.getElementById('tool-eraser');
+                eraserBtn.className = "px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-[9px] text-slate-300 flex items-center gap-1";
+            }
+            
+            penColor = color;
+            setPenColorHighlight(color);
+        }
+
+        function setPenColorHighlight(color) {
+            const colors = {
+                '#00f0ff': 'color-cyan',
+                '#ff007f': 'color-red',
+                '#ffb700': 'color-green'
+            };
+            for (let key in colors) {
+                const el = document.getElementById(colors[key]);
+                if (el) {
+                    if (key === color) {
+                        el.classList.add('ring-2', 'ring-cyan-400');
+                        el.classList.remove('ring-transparent');
+                    } else {
+                        el.classList.remove('ring-2', 'ring-cyan-400');
+                        el.classList.add('ring-transparent');
+                    }
+                }
+            }
+        }
+
+        function setPenWidth(width) {
+            penWidth = width;
+            const widths = {
+                3: 'size-thin',
+                6: 'size-medium',
+                10: 'size-thick'
+            };
+            for (let key in widths) {
+                const el = document.getElementById(widths[key]);
+                if (el) {
+                    if (parseInt(key) === width) {
+                        el.classList.add('ring-1', 'ring-slate-400');
+                    } else {
+                        el.classList.remove('ring-1', 'ring-slate-400');
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            const quizScreen = document.getElementById('screen-quiz');
+            if (quizScreen && !quizScreen.classList.contains('hidden')) {
+                resizeCanvas();
+                undoStack = [];
+                redoStack = [];
+                updateUndoRedoButtons();
+            }
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+        import {
+            getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
+            collection, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAanNfsAL4KJYXHOOBqmvTsHwbnGYLbqcs",
+            authDomain: "interaktifgame-17f32.firebaseapp.com",
+            projectId: "interaktifgame-17f32",
+            storageBucket: "interaktifgame-17f32.firebasestorage.app",
+            messagingSenderId: "23827059200",
+            appId: "1:23827059200:web:9f95463d550027e7df3ee5",
+            measurementId: "G-GBLTV5TG77"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let user = null;
+        let role = null;
+        let classCode = "";
+        let sessionRef = null;
+        let playerRef = null;
+        let currentSession = null;
+        let players = [];
+        let sessionUnsub = null;
+        let playersUnsub = null;
+        let selectedIds = new Set();
+        let questionTimes = {};
+        let latestPlayer = null;
+        const bank = window.getY5QuestionBank();
+        const bankMap = new Map(bank.map(q => [q._id, q]));
+
+        async function ensureAuth() {
+            if (user) return user;
+            const credential = await signInAnonymously(auth);
+            user = credential.user;
+            return user;
+        }
+
+        function showOnly(id) {
+            window.hideArenaScreens?.();
+            document.getElementById(id)?.classList.remove('hidden');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function errorAt(id, message = "") {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = message;
+            el.classList.toggle('hidden', !message);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+        }
+
+        function textOnly(value) {
+            const div = document.createElement('div');
+            div.innerHTML = value || '';
+            return div.textContent || div.innerText || '';
+        }
+
+        function renderQuestionBank() {
+            const groups = new Map();
+            bank.forEach(q => {
+                if (!groups.has(q._group)) groups.set(q._group, {title: q._groupTitle, questions: []});
+                groups.get(q._group).questions.push(q);
+            });
+            document.getElementById('teacher-question-bank').innerHTML = [...groups.entries()].map(([groupId, group]) => `
+                <details class="bg-slate-950 border border-indigo-800 rounded-xl overflow-hidden">
+                    <summary class="cursor-pointer p-4 flex items-center gap-3">
+                        <input type="checkbox" data-group="${groupId}" class="accent-cyan-400 w-5 h-5" onclick="event.stopPropagation(); LiveArena.toggleGroup('${groupId}', this.checked)">
+                        <span class="font-bold text-sm text-cyan-300">${escapeHtml(group.title)}</span>
+                        <span class="ml-auto text-xs text-slate-500">${group.questions.length} soalan</span>
+                    </summary>
+                    <div class="p-4 pt-0 space-y-2">
+                        ${group.questions.map(q => `
+                            <label class="flex gap-3 bg-[#121133] border border-indigo-950 rounded-lg p-3 text-xs text-slate-300">
+                                <input type="checkbox" data-qid="${q._id}" onchange="LiveArena.toggleQuestion('${q._id}', this.checked)" class="accent-cyan-400 mt-1">
+                                <span><strong class="text-amber-400">S${q._number}.</strong> ${escapeHtml(textOnly(q.q))}</span>
+                            </label>`).join('')}
+                    </div>
+                </details>`).join('');
+            renderSelectedTimes();
+        }
+
+        function syncChecks() {
+            document.querySelectorAll('[data-qid]').forEach(el => el.checked = selectedIds.has(el.dataset.qid));
+            document.querySelectorAll('[data-group]').forEach(el => {
+                const ids = bank.filter(q => q._group === el.dataset.group).map(q => q._id);
+                el.checked = ids.length > 0 && ids.every(id => selectedIds.has(id));
+                el.indeterminate = ids.some(id => selectedIds.has(id)) && !el.checked;
+            });
+        }
+
+        function bulkSeconds() {
+            const choice = document.getElementById('teacher-time').value;
+            const value = choice === 'custom' ? Number(document.getElementById('teacher-custom-time').value) : Number(choice);
+            return Math.max(10, Math.min(600, value || 120));
+        }
+
+        function renderSelectedTimes() {
+            const selected = bank.filter(q => selectedIds.has(q._id));
+            document.getElementById('teacher-selected-times').innerHTML = selected.length ? `
+                <p class="text-xs text-amber-400 font-bold">${selected.length} soalan dipilih • masa boleh dilaras satu demi satu</p>
+                ${selected.map(q => `
+                    <label class="flex items-center gap-3 bg-slate-950 border border-indigo-900 rounded-lg p-3">
+                        <span class="text-xs text-slate-300 flex-1">${escapeHtml(q._groupTitle)} • S${q._number}</span>
+                        <input type="number" min="10" max="600" value="${questionTimes[q._id] || bulkSeconds()}" onchange="LiveArena.setQuestionTime('${q._id}', this.value)" class="w-24 bg-[#121133] border border-cyan-800 rounded-lg p-2 text-center">
+                        <span class="text-xs text-slate-500">saat</span>
+                    </label>`).join('')}` : '<p class="text-xs text-slate-500">Belum ada soalan dipilih.</p>';
+        }
+
+        function sessionPayload(status) {
+            const ids = bank.filter(q => selectedIds.has(q._id)).map(q => q._id);
+            const times = {};
+            ids.forEach(id => times[id] = Number(questionTimes[id] || bulkSeconds()));
+            return {
+                gameType: 'math-year5-mlbb',
+                code: classCode,
+                teacherUid: user.uid,
+                status,
+                questionIds: ids,
+                questionTimes: times,
+                bulkTime: bulkSeconds(),
+                order: document.getElementById('teacher-order').value,
+                homeApprovals: currentSession?.homeApprovals || {},
+                removedPlayers: currentSession?.removedPlayers || {},
+                updatedAt: serverTimestamp()
+            };
+        }
+
+        function generateCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            return Array.from({length: 6}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        }
+
+        async function createClass() {
+            errorAt('teacher-error');
+            if (!selectedIds.size) return errorAt('teacher-error', 'Pilih sekurang-kurangnya satu soalan.');
+            try {
+                await ensureAuth();
+                role = 'teacher';
+                for (let attempt = 0; attempt < 8; attempt++) {
+                    classCode = generateCode();
+                    sessionRef = doc(db, 'quizSessions', classCode);
+                    if (!(await getDoc(sessionRef)).exists()) break;
+                }
+                await setDoc(sessionRef, {...sessionPayload('lobby'), createdAt: serverTimestamp()});
+                document.getElementById('teacher-code').textContent = classCode;
+                document.getElementById('teacher-code-box').classList.remove('hidden');
+                document.getElementById('teacher-live').classList.remove('hidden');
+                document.getElementById('teacher-start-btn').disabled = false;
+                document.getElementById('teacher-create-btn').disabled = true;
+                document.getElementById('teacher-status').textContent = 'Berikan kod kepada murid. Tekan START apabila semua sudah masuk.';
+                watchTeacher();
+            } catch (error) {
+                errorAt('teacher-error', `Tidak dapat mencipta kelas: ${error.message}`);
+            }
+        }
+
+        function watchTeacher() {
+            sessionUnsub?.();
+            playersUnsub?.();
+            sessionUnsub = onSnapshot(sessionRef, snap => {
+                if (snap.exists()) currentSession = snap.data();
+            });
+            playersUnsub = onSnapshot(collection(sessionRef, 'players'), snap => {
+                players = snap.docs.map(d => ({uid: d.id, ...d.data()}));
+                renderTeacherLive();
+            }, error => errorAt('teacher-error', `Pantauan terganggu: ${error.message}`));
+        }
+
+        async function startClass() {
+            if (!sessionRef || !selectedIds.size) return;
+            try {
+                await updateDoc(sessionRef, {...sessionPayload('started'), startedAt: serverTimestamp()});
+                document.getElementById('teacher-live').classList.remove('hidden');
+                document.getElementById('teacher-question-live').classList.remove('hidden');
+                document.getElementById('teacher-start-btn').disabled = true;
+                document.getElementById('teacher-finish-btn').classList.remove('hidden');
+                document.getElementById('teacher-status').textContent = 'Pertempuran sedang berlangsung.';
+            } catch (error) {
+                errorAt('teacher-error', `Tidak dapat memulakan kelas: ${error.message}`);
+            }
+        }
+
+        function renderTeacherLive() {
+            const ranked = players.filter(p => !currentSession?.removedPlayers?.[p.uid]).sort((a,b) =>
+                (b.score || 0) - (a.score || 0) ||
+                (b.progress || 0) - (a.progress || 0) ||
+                String(a.name).localeCompare(String(b.name))
+            );
+            const finished = ranked.filter(p => ['finished','reviewing'].includes(p.status)).length;
+            const playing = ranked.filter(p => p.status === 'playing').length;
+            const totalAnswered = ranked.reduce((sum,p) => sum + (p.progress || 0), 0);
+            const totalCorrect = ranked.reduce((sum,p) => sum + (p.score || 0), 0);
+            document.getElementById('stat-players').textContent = ranked.length;
+            document.getElementById('stat-playing').textContent = playing;
+            document.getElementById('stat-finished').textContent = finished;
+            document.getElementById('stat-average').textContent = `${totalAnswered ? Math.round(totalCorrect / totalAnswered * 100) : 0}%`;
+            document.getElementById('waiting-count').textContent = `${ranked.length} murid telah masuk.`;
+            document.getElementById('teacher-ranking').innerHTML = ranked.length ? ranked.map((p,index) => {
+                const history = Array.isArray(p.answerHistory) ? p.answerHistory : [];
+                const pct = p.total ? Math.round((p.score || 0) / p.total * 100) : 0;
+                return `<div class="p-4 grid grid-cols-[36px_1fr] md:grid-cols-[44px_1.2fr_2fr_150px] gap-3 items-center">
+                    <strong class="text-amber-400 text-xl">${index + 1}</strong>
+                    <div><strong class="text-white">${escapeHtml(p.name || 'Murid')}</strong><span class="block text-xs text-slate-500">${escapeHtml(p.className || '')} • ${p.progress || 0}/${p.total || selectedIds.size}</span></div>
+                    <div class="flex gap-1 h-5" title="Hijau: betul, merah: salah, kuning: tidak jawab">${history.map(h => `<span class="flex-1 max-w-8 rounded-sm ${h.status === 'correct' ? 'bg-emerald-500' : h.status === 'wrong' ? 'bg-rose-500' : 'bg-amber-500'}"></span>`).join('')}<span class="flex-1 bg-slate-800 rounded-sm"></span></div>
+                    <div class="text-right"><strong class="text-cyan-400">${p.score || 0} betul</strong><span class="block text-xs ${['finished','reviewing'].includes(p.status) ? 'text-emerald-400' : 'text-slate-500'}">${['finished','reviewing'].includes(p.status) ? `Semakan • ${pct}%` : p.paused ? 'Pause' : 'Menjawab'}</span><button onclick="LiveArena.removePlayer('${p.uid}')" class="mt-2 text-[10px] text-rose-400 border border-rose-800 rounded px-2 py-1">Remove</button></div>
+                </div>`;
+            }).join('') : '<p class="p-6 text-center text-slate-500">Menunggu murid masuk...</p>';
+            renderLiveQuestionStatus();
+            if (ranked.length && finished === ranked.length) {
+                document.getElementById('teacher-summary').classList.remove('hidden');
+                document.getElementById('teacher-status').textContent = 'Semua murid telah selesai. Summary sedia untuk dibincangkan.';
+                renderSummary();
+            }
+        }
+
+        function normalizeResult(value) {
+            if (value && typeof value === 'object') return value;
+            if (value === true) return {status:'correct', answer:''};
+            if (value === false) return {status:'wrong', answer:''};
+            return {status:'unanswered', answer:''};
+        }
+
+        function renderLiveQuestionStatus() {
+            const ids = currentSession?.questionIds || [...selectedIds];
+            document.getElementById('teacher-question-live-list').innerHTML = ids.map((id,index) => {
+                const q = bankMap.get(id);
+                const correct = [], wrong = [], unanswered = [];
+                players.forEach(p => {
+                    const raw = p.questionResults?.[id];
+                    if (raw === undefined) return;
+                    const result = normalizeResult(raw);
+                    if (result.status === 'correct') correct.push(p.name);
+                    else if (result.status === 'wrong') wrong.push(p.name);
+                    else unanswered.push(p.name);
+                });
+                return `<details class="bg-slate-950 border border-indigo-800 rounded-xl p-4">
+                    <summary class="cursor-pointer text-sm text-slate-200">S${index+1}. ${escapeHtml(textOnly(q?.q || 'Soalan'))} <span class="text-emerald-400 ml-2">${correct.length} betul</span> <span class="text-rose-400 ml-2">${wrong.length} salah</span> <span class="text-amber-400 ml-2">${unanswered.length} tidak jawab</span></summary>
+                    <div class="grid md:grid-cols-3 gap-3 mt-3 text-xs">
+                        <div class="bg-emerald-950/30 p-3 rounded"><strong class="text-emerald-400">BETUL</strong><p class="mt-1 text-slate-300">${correct.map(escapeHtml).join(', ') || '—'}</p></div>
+                        <div class="bg-rose-950/30 p-3 rounded"><strong class="text-rose-400">SALAH</strong><p class="mt-1 text-slate-300">${wrong.map(escapeHtml).join(', ') || '—'}</p></div>
+                        <div class="bg-amber-950/30 p-3 rounded"><strong class="text-amber-400">TIDAK JAWAB</strong><p class="mt-1 text-slate-300">${unanswered.map(escapeHtml).join(', ') || '—'}</p></div>
+                    </div>
+                </details>`;
+            }).join('');
+        }
+
+        async function finishClass() {
+            if (!sessionRef || role !== 'teacher') return;
+            if (!confirm('Tamatkan permainan dan buka summary guru sekarang?')) return;
+            await updateDoc(sessionRef, {status:'finished', finishedAt:serverTimestamp()});
+            document.getElementById('teacher-summary').classList.remove('hidden');
+            document.getElementById('teacher-finish-btn').classList.add('hidden');
+            document.getElementById('teacher-status').textContent = 'Permainan ditamatkan. Summary sedia untuk dibincangkan.';
+            renderSummary();
+        }
+
+        function renderSummary() {
+            const ids = currentSession?.questionIds || [...selectedIds];
+            document.getElementById('teacher-question-summary').innerHTML = ids.map((id,index) => {
+                const q = bankMap.get(id);
+                const results = players.map(p => normalizeResult(p.questionResults?.[id]));
+                const correct = results.filter(v => v.status === 'correct').length;
+                const wrong = results.filter(v => v.status === 'wrong').length;
+                const unanswered = results.filter(v => v.status === 'unanswered').length;
+                const pct = results.length ? Math.round(correct / results.length * 100) : 0;
+                return `<button onclick="LiveArena.openDiscussion('${id}')" class="w-full text-left bg-slate-950 border border-indigo-800 hover:border-cyan-400 rounded-xl p-4">
+                    <div class="flex justify-between gap-3"><strong class="text-cyan-300">S${index + 1}. ${escapeHtml(textOnly(q?.q || 'Soalan'))}</strong><span class="text-amber-400 whitespace-nowrap">${pct}% betul</span></div>
+                    <div class="flex h-3 rounded-full overflow-hidden bg-slate-800 mt-3"><span class="bg-emerald-500" style="width:${pct}%"></span><span class="bg-rose-500" style="width:${100-pct}%"></span></div>
+                    <p class="text-xs mt-2"><span class="text-emerald-400">${correct} betul</span> • <span class="text-rose-400">${wrong} salah</span> • <span class="text-amber-400">${unanswered} tidak jawab</span></p>
+                </button>`;
+            }).join('');
+        }
+
+        async function joinClass() {
+            errorAt('join-error');
+            const code = document.getElementById('join-code').value.trim().toUpperCase();
+            const name = document.getElementById('join-name').value.trim();
+            const className = document.getElementById('join-class').value.trim();
+            if (!/^[A-Z0-9]{6}$/.test(code) || !name || !className) return errorAt('join-error', 'Isi kod 6 aksara, nama dan kelas.');
+            try {
+                await ensureAuth();
+                role = 'student';
+                classCode = code;
+                sessionRef = doc(db, 'quizSessions', classCode);
+                const snap = await getDoc(sessionRef);
+                if (!snap.exists() || snap.data().gameType !== 'math-year5-mlbb') return errorAt('join-error', 'Kod kelas tidak ditemui untuk permainan Tahun 5.');
+                if (!['lobby','started'].includes(snap.data().status)) return errorAt('join-error', 'Kelas ini telah ditamatkan.');
+                playerRef = doc(sessionRef, 'players', user.uid);
+                const lateJoin = snap.data().status === 'started';
+                latestPlayer = {name, className, status:lateJoin ? 'playing' : 'waiting', score:0, progress:0, total:snap.data().questionIds.length, answerHistory:[], questionResults:{}, homeRequested:false, paused:false};
+                await setDoc(playerRef, {...latestPlayer, joinedAt: serverTimestamp()});
+                document.getElementById('waiting-code').textContent = classCode;
+                watchStudent();
+                if (lateJoin) window.startLiveQuizFromSession(snap.data(), name);
+                else showOnly('screen-waiting');
+            } catch (error) {
+                errorAt('join-error', `Tidak dapat sertai kelas: ${error.message}`);
+            }
+        }
+
+        function watchStudent() {
+            sessionUnsub?.();
+            playersUnsub?.();
+            sessionUnsub = onSnapshot(sessionRef, snap => {
+                if (!snap.exists()) return;
+                currentSession = snap.data();
+                if (currentSession.removedPlayers?.[user.uid]) {
+                    alert('Cikgu telah mengeluarkan akaun ini daripada kelas.');
+                    sessionUnsub?.(); playersUnsub?.(); location.reload(); return;
+                }
+                const approved = Boolean(currentSession.homeApprovals?.[user.uid]);
+                if (approved && latestPlayer?.homeRequested) {
+                    leaveLiveForSolo();
+                    return;
+                }
+                if (currentSession.status === 'started' && latestPlayer?.status === 'waiting') {
+                    latestPlayer.status = 'playing';
+                    updateDoc(playerRef, {status:'playing', startedAt:serverTimestamp()});
+                    window.startLiveQuizFromSession(currentSession, latestPlayer.name);
+                }
+                if (currentSession.status === 'finished' && ['playing','reviewing','finished'].includes(latestPlayer?.status)) {
+                    clearInterval(window.liveQuestionTimer);
+                    window.showLiveReview?.(true);
+                }
+            });
+            playersUnsub = onSnapshot(playerRef, snap => {
+                if (snap.exists()) latestPlayer = {uid:snap.id, ...snap.data()};
+            });
+        }
+
+        async function recordAnswer(result) {
+            if (!playerRef || role !== 'student') return;
+            const history = [...(latestPlayer?.answerHistory || []), {questionId:result.questionId, correct:result.correct, status:result.status, answer:result.answer, attempt:result.attempt}];
+            const questionResults = {...(latestPlayer?.questionResults || {}), [result.questionId]:{status:result.status, answer:result.answer, attempts:result.attempt}};
+            latestPlayer = {...latestPlayer, score:result.score, progress:result.questionNumber, total:result.total, answerHistory:history, questionResults, status:'playing'};
+            await updateDoc(playerRef, {
+                score: result.score,
+                progress: result.questionNumber,
+                total: result.total,
+                answerHistory: history,
+                questionResults,
+                lastAnswerAt: serverTimestamp()
+            });
+        }
+
+        async function finishPlayer(score,total,outcomes) {
+            if (!playerRef) return;
+            latestPlayer = {...latestPlayer, score, total, progress:total, status:'reviewing', questionResults:outcomes};
+            await updateDoc(playerRef, {score,total,progress:total,status:'reviewing',questionResults:outcomes,finishedAt:serverTimestamp()});
+        }
+
+        async function setPauseState(paused, secondsLeft) {
+            if (!playerRef) return;
+            await updateDoc(playerRef, {paused:Boolean(paused), secondsLeft:Number(secondsLeft || 0)});
+        }
+
+        async function requestHome() {
+            if (role !== 'student' || !playerRef) return;
+            if (!['finished','reviewing'].includes(latestPlayer?.status)) return alert('Habiskan semua soalan dahulu sebelum memohon ke menu utama.');
+            if (currentSession?.status !== 'finished') return alert('Tunggu cikgu menamatkan kuiz terlebih dahulu.');
+            const approved = Boolean(currentSession?.homeApprovals?.[user.uid]);
+            if (approved) return leaveLiveForSolo();
+            await updateDoc(playerRef, {homeRequested:true});
+            latestPlayer.homeRequested = true;
+            alert('Permohonan dihantar. Tunggu cikgu benarkan anda kembali ke menu.');
+        }
+
+        function leaveLiveForSolo() {
+            sessionUnsub?.();
+            playersUnsub?.();
+            window.arenaPlayMode = 'solo';
+            location.reload();
+        }
+
+        async function approveAllHome() {
+            if (!sessionRef || role !== 'teacher') return;
+            const approvals = {...(currentSession?.homeApprovals || {})};
+            players.filter(p => ['finished','reviewing'].includes(p.status)).forEach(p => approvals[p.uid] = true);
+            await updateDoc(sessionRef, {homeApprovals:approvals, status:'finished', finishedAt:serverTimestamp()});
+            document.getElementById('teacher-status').textContent = 'Semua murid yang selesai dibenarkan kembali ke menu.';
+        }
+
+        function openDiscussion(id) {
+            const q = bankMap.get(id);
+            if (!q) return;
+            const answer = q.options[q.ans];
+            const rows = players.map(p => {
+                const result = normalizeResult(p.questionResults?.[id]);
+                const color = result.status === 'correct' ? 'emerald' : result.status === 'wrong' ? 'rose' : 'amber';
+                const label = result.status === 'correct' ? 'BETUL' : result.status === 'wrong' ? 'SALAH' : 'TIDAK JAWAB';
+                return `<div class="border-b border-indigo-950 py-2 text-sm flex justify-between gap-3"><span>${escapeHtml(p.name)}</span><span class="text-right"><strong class="text-${color}-400">${label}</strong>${result.status === 'wrong' ? `<small class="block text-slate-400">Jawapan: ${escapeHtml(result.answer || '—')}</small>` : ''}</span></div>`;
+            }).join('');
+            document.getElementById('discussion-content').innerHTML = `
+                <span class="text-[10px] text-cyan-400 font-cyber-heading">${escapeHtml(q._groupTitle)} • Soalan ${q._number}</span>
+                <h3 class="text-lg font-bold text-white">${q.q}</h3>
+                <div class="bg-emerald-950/40 border border-emerald-700 rounded-xl p-4"><strong class="text-emerald-400">Jawapan: ${escapeHtml(answer)}</strong><p class="text-sm text-slate-300 mt-2">${escapeHtml(q.explain)}</p></div>
+                <div>${rows}</div>`;
+            const modal = document.getElementById('question-discussion');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function endTeacher() {
+            if (classCode && !confirm('Keluar daripada papan pemantauan kelas?')) return;
+            sessionUnsub?.();
+            playersUnsub?.();
+            location.reload();
+        }
+
+        async function removePlayer(uid) {
+            if (!sessionRef || role !== 'teacher') return;
+            const name = players.find(p => p.uid === uid)?.name || 'murid ini';
+            if (!confirm(`Keluarkan ${name} daripada kelas ini?`)) return;
+            const removedPlayers = {...(currentSession?.removedPlayers || {}), [uid]:true};
+            await updateDoc(sessionRef, {removedPlayers});
+            players = players.filter(p => p.uid !== uid);
+            renderTeacherLive();
+        }
+
+        function joinLink() {
+            const url = new URL(location.href);
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('join', classCode);
+            return url.toString();
+        }
+
+        function zoomCode() {
+            document.getElementById('zoom-class-code').textContent = classCode;
+            document.getElementById('class-join-link').textContent = joinLink();
+            const qr = document.getElementById('class-qrcode');
+            qr.innerHTML = '';
+            if (window.QRCode) new QRCode(qr, {text:joinLink(), width:240, height:240, correctLevel:QRCode.CorrectLevel.H});
+            const modal = document.getElementById('class-code-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.LiveArena = {
+            openTeacher() { role = 'teacher'; showOnly('screen-teacher'); renderQuestionBank(); },
+            openJoin() { showOnly('screen-join'); },
+            openSolo() { window.goHome(); },
+            backToMode() { showOnly('screen-mode'); },
+            createClass,
+            startClass,
+            finishClass,
+            joinClass,
+            recordAnswer,
+            finishPlayer,
+            setPauseState,
+            requestHome,
+            approveAllHome,
+            endTeacher,
+            removePlayer,
+            zoomCode,
+            closeCodeZoom() { const modal=document.getElementById('class-code-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); },
+            copyJoinLink() { navigator.clipboard?.writeText(joinLink()); document.getElementById('teacher-status').textContent='Link sertai kelas telah disalin.'; },
+            getCode() { return classCode; },
+            copyCode() { navigator.clipboard?.writeText(classCode); document.getElementById('teacher-status').textContent = 'Kod kelas telah disalin.'; },
+            selectAll(checked) { selectedIds = checked ? new Set(bank.map(q => q._id)) : new Set(); syncChecks(); renderSelectedTimes(); },
+            toggleGroup(group, checked) { bank.filter(q => q._group === group).forEach(q => checked ? selectedIds.add(q._id) : selectedIds.delete(q._id)); syncChecks(); renderSelectedTimes(); },
+            toggleQuestion(id, checked) { checked ? selectedIds.add(id) : selectedIds.delete(id); syncChecks(); renderSelectedTimes(); },
+            changeBulkTime() { const value = bulkSeconds(); selectedIds.forEach(id => questionTimes[id] = value); renderSelectedTimes(); },
+            setQuestionTime(id,value) { questionTimes[id] = Math.max(10, Math.min(600, Number(value) || 120)); },
+            openDiscussion,
+            closeDiscussion() { const modal = document.getElementById('question-discussion'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        };
+
+        const joinFromLink = new URLSearchParams(location.search).get('join');
+        if (joinFromLink) {
+            document.getElementById('join-code').value = joinFromLink.toUpperCase();
+            window.LiveArena.openJoin();
+        }
+    </script>
+</body>
+</html>
